@@ -5,11 +5,15 @@ import axios from "axios";
 import Style from "./perfil.module.css";
 
 import ConquistaRescente from "../conquista-recente/ConquistaRecente";
+import ModalEditarPerfil from "./modal-editar/Editar";
 
 export default function TelaPerfil() {
-    const [dadosUser, setDadosUser] = useState([]);
+    const [dadosUser, setDadosUser] = useState(null);
     const [materias, setMaterias] = useState([]);
+    const [modalEditar, setModalEditar] = useState(false);
     const { alunoId } = useParams();
+
+    const proprioUsuario = localStorage.getItem("id") === alunoId;
 
     useEffect(() => {
         const carregarMaterias = async () => {
@@ -23,13 +27,18 @@ export default function TelaPerfil() {
 
         const carregarDados = async () => {
             try {
-                const response = await axios.get("/dadosJson/usuarios.json");
-                const usuario = response.data.find(u => String(u.id) === String(alunoId));
-                if (!usuario) {
+                const rota = proprioUsuario ? 
+                    "/api/usuarios/me" : `/api/alunos/${alunoId}`;
+                const response = await axios.get(rota, {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`
+                    }
+                });
+                if (!response) {
                     console.error("Usuário não encontrado para o ID:", alunoId);
                     return;
                 }
-                setDadosUser(usuario);
+                setDadosUser(response.data);
             } catch (error) {
                 console.error("Erro ao Carregar dados", error);
             }
@@ -37,37 +46,53 @@ export default function TelaPerfil() {
 
         carregarDados();
         carregarMaterias();
-    }, [alunoId]);
+    }, [alunoId, proprioUsuario]);
 
     return (
         <div className={Style.containerPerfil}>
             {/* Banner da Matéria */}
             <div className={Style.banner}
-                style={{ background: dadosUser.fundo }}
+                style={{ background: dadosUser?.fundo || "#000" }}
             >
                 <div className={Style.informacaoUser}>
-                    <img src={dadosUser.avatar} alt="Avatar"
-                        style={{ border: `0.2rem solid ${dadosUser.borda}` }}
+                    <img src={dadosUser?.avatar || "/imgs/boy_black.webp"} alt="Avatar"
+                        style={{ border: `0.2rem solid ${dadosUser?.borda || "#000"}` }}
                     />
                     <div className={Style.textoInfo}>
-                        <h1>{dadosUser.nome}</h1>
-                        <p>{dadosUser?.titulo ? `# ${dadosUser.titulo}` : ""}</p>
+                        <h1>{dadosUser?.nome}</h1>
+                        <p>{dadosUser?.titulo ? `# ${dadosUser?.titulo}` : ""}</p>
                         <div className={Style.blocosInfo}>
                             <div className={Style.nivel}>
                                 <i className="fa-solid fa-star"></i>
-                                <span>Nível {dadosUser.nivel}</span>
+                                <span>Nível {dadosUser?.nivel}</span>
                             </div>
                             <div className={Style.moedas}>
                                 <img src={require('../../../imgs/moeda.png')} alt="Icon de Moeda" />
-                                <span>{dadosUser.moedas}</span>
+                                <span>{dadosUser?.moedas}</span>
                             </div>
                         </div>
                     </div>
                 </div>
-                <button className={Style.btnEditarPerfil}>
-                    <i class="fa-solid fa-pencil"></i>
-                    <p>Editar Perfil</p>
-                </button>
+                {proprioUsuario && (
+                    <button className={Style.btnEditarPerfil}
+                        onClick={() => { setModalEditar(true) }}
+                    >
+                        <i className="fa-solid fa-pencil"></i>
+                        <p>Editar Perfil</p>
+                    </button>
+                )}
+                {modalEditar && (
+                    <ModalEditarPerfil
+                        dadosUser={dadosUser}
+                        fechar={() => setModalEditar(false)}
+                        atualizarDados={(dadosAtualizados) => {
+                            setDadosUser(prev => ({
+                                ...prev,
+                                ...dadosAtualizados
+                            }));
+                        }}
+                    />
+                )}
             </div>
             {/* Parte que Mostra as Matérias e as Conquistas */}
             <div className={Style.configParteBaixo}>

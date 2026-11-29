@@ -40,13 +40,13 @@ export default function CompBarraLateral({ barraAberta, setBarraAberta, dadosUse
         `}>
             <div className={Style.containerBarraLateral} ref={barraRef}>
                 <div className={Style.divUsuarioBarra}>
-                    <img src={dadosUser.avatar} alt="Avatar"
+                    <img src={dadosUser?.avatar || "/imgs/boy_black.webp"} alt="Avatar"
                         className={Style.avatar}
-                        style={{ border: `0.188rem solid ${dadosUser.borda}` }}
+                        style={{ border: `0.188rem solid ${dadosUser?.borda || "#000"}` }}
                     />
                     <div className={Style.divUsuarioTexto}>
-                        <h2>{dadosUser.nome}</h2>
-                        <p>Nível {dadosUser.nivel} • {dadosUser.moedas} Moedas</p>
+                        <h2>{dadosUser?.nome}</h2>
+                        <p>Nível {dadosUser?.nivel} • {dadosUser?.moedas} Moedas</p>
                     </div>
                     <i className="fa-solid fa-x" style={{
                         fontSize: "0.875rem",

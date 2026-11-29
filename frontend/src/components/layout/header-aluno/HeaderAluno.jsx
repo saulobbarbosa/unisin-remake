@@ -25,13 +25,9 @@ export default function CompHeaderAluno({ usuario, logout }) {
             }
         }
         carregarHeader();
-
-        const atualizarHeader = () => {
-            carregarHeader();
-        };
-        window.addEventListener("aparenciaAlterada", atualizarHeader);
+        window.addEventListener("atualizaHeader", carregarHeader);
         return () => {
-            window.removeEventListener("aparenciaAlterada", atualizarHeader);
+            window.removeEventListener("atualizaHeader", carregarHeader);
         };
     }, []);
 
@@ -69,7 +65,7 @@ export default function CompHeaderAluno({ usuario, logout }) {
                         className={Style.avatar}
                         style={{ border: `0.188rem solid ${dadosHeader?.borda?.valor || "#000"}` }}
                     />
-                    <p>{usuario?.nome || "Usuário"}</p>
+                    <p>{dadosHeader?.nome || "Usuário"}</p>
                 </div>
             </div>
             {/* Parte da Slide Bar */}
