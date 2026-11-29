@@ -15,16 +15,24 @@ export default function TelaRanking() {
     useEffect(() => {
         const carregarRankMoedas = async () => {
             try {
-                const response = await axios.get("/dadosJson/ranking.json");
-                setRankMoedas(response.data.moedas);
+                const response = await axios.get("/api/ranking", {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`
+                    }
+                });
+                setRankMoedas(response.data.moedas || []);
             } catch (error) {
                 console.error("Erro ao Buscar dados do Rank de Moedas", error);
             }
         }
         const carregarRankNivel = async () => {
             try {
-                const response = await axios.get("/dadosJson/ranking.json");
-                setRankNivel(response.data.nivel);
+                const response = await axios.get("/api/ranking", {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`
+                    }
+                });
+                setRankNivel(response.data.nivel || []);
             } catch (error) {
                 console.error("Erro ao Buscar dados do Rank de Nível", error);
             }
@@ -59,40 +67,42 @@ export default function TelaRanking() {
                 </button>
             </div>
             <div className={Style.divListagem}>
-                {rankingAtual.map((item, index) => (
-                    <div key={item.id} className={`
-                        ${Style.cardUser}
-                        ${item.nome === nomeUser ? Style.cardUserAtivo : ""}
-                    `}>
-                        <div className={Style.posicao}>
-                            <p>{index + 1}</p>
+                {rankingAtual.map((item) => {
+                    const userProprio = item?.nome === nomeUser;
+                    return (
+                        <div key={item.id_usuario} className={`
+                            ${Style.cardUser} ${userProprio ? Style.cardUserAtivo : ""}`
+                        }>
+                            <div className={Style.posicao}>
+                                <p>{item.posicao}</p>
+                            </div>
+                            <div className={Style.infoUser}>
+                                <img src={item?.avatar || "/imgs/boy_black.webp"} 
+                                    alt="Imagem de Avatar do Usuário"
+                                    style={{ border: `0.2rem solid ${item?.borda || "#000"}` }}
+                                />
+                                <h1>
+                                    {item.nome} {userProprio ? "(você)" : ""}
+                                </h1>
+                            </div>
+                            <div className={Style.moedasNivel}>
+                                {menuRank === "moedas" ? (
+                                    <>
+                                        <img src={require('../../../imgs/moeda.png')} alt="Icon de Moeda"
+                                            className={Style.imgMoeda}
+                                        />
+                                        <span>{item.moedas}</span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <i className="fa-solid fa-star"></i>{" "}
+                                        <p>Nv. {item.nivel}</p>
+                                    </>
+                                )}
+                            </div>
                         </div>
-                        <div className={Style.infoUser}>
-                            <img src={item.avatar} alt="Imagem de Avatar do Usuário"
-                                style={{ border: `0.2rem solid ${item.borda}` }}
-                            />
-                            <h1>
-                                {item.nome}{" "}
-                                {item.nome === nomeUser ? "(você)" : ""}
-                            </h1>
-                        </div>
-                        <div className={Style.moedasNivel}>
-                            {menuRank === "moedas" ? (
-                                <>
-                                    <img src={require('../../../imgs/moeda.png')} alt="Icon de Moeda"
-                                        className={Style.imgMoeda}
-                                    />
-                                    <span>{item.moedas}</span>
-                                </>
-                            ) : (
-                                <>
-                                    <i className="fa-solid fa-star"></i>{" "}
-                                    <p>Nv. {item.nivel}</p>
-                                </>
-                            )}
-                        </div>
-                    </div>
-                ))}
+                    )
+                })}
             </div>
         </div>
     );

@@ -28,6 +28,7 @@ export default function ModalEditarPerfil({ dadosUser, fechar, atualizarDados })
             });
             console.log("Perfil atualizado:", response.data);
             atualizarDados(response.data);
+            localStorage.setItem("nomeUser", response.data.nome);
             window.dispatchEvent(new Event("atualizaHeader"));
             fechar();
         } catch (error) {
