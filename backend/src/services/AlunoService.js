@@ -1,5 +1,12 @@
-const { Usuario, Aluno, Escola } = require('../models');
+const {
+  Usuario,
+  Aluno,
+  Escola,
+  AlunoItemLoja,
+  ItemLoja
+} = require('../models');
 const NivelService = require('./NivelService');
+const { categoriaCanonica } = require('./LojaService');
 const { criarErro } = require('../utils/erro');
 
 function formatar(aluno, nivel) {
@@ -56,32 +63,70 @@ async function escolaDoUsuario(id_usuario) {
   return escola;
 }
 
-async function ranking(id_usuario) {
+function valorEquipado(itens, categoria) {
+  const registro = (itens || []).find(
+    (equipado) => categoriaCanonica(equipado.item.categoria) === categoria
+  );
+  return registro ? registro.item.valor : null;
+}
+
+const incluirRanking = [
+  { model: Usuario, as: 'usuario', attributes: ['id_usuario', 'nome'] },
+  {
+    model: AlunoItemLoja,
+    as: 'itens',
+    required: false,
+    where: { equipado: true },
+    include: [
+      {
+        model: ItemLoja,
+        as: 'item',
+        attributes: ['id_item_loja', 'valor', 'categoria']
+      }
+    ]
+  }
+];
+
+async function ranking(id_usuario, criterio = 'moedas') {
   // shortcut: carrega todos os alunos para calcular a posição; trocar por window function se a base crescer.
   const alunos = await Aluno.findAll({
-    include: [{ model: Usuario, as: 'usuario', attributes: ['nome'] }],
-    order: [
-      ['moedas', 'DESC'],
-      ['vitorias_pvp', 'DESC'],
-      ['id_usuario', 'ASC']
-    ]
+    include: incluirRanking,
+    order: [['id_usuario', 'ASC']]
   });
 
-  const classificacao = alunos.map((aluno, indice) => ({
-    posicao: indice + 1,
-    id_usuario: aluno.id_usuario,
-    nome: aluno.usuario.nome
-  }));
+  const niveis =
+    criterio === 'nivel'
+      ? await NivelService.niveisMedios(alunos.map((aluno) => aluno.id_usuario))
+      : null;
+
+  const campo = criterio === 'nivel' ? 'nivel' : 'moedas';
+  const pontuacao = (aluno) =>
+    criterio === 'nivel' ? niveis.get(aluno.id_usuario) || 0 : aluno.moedas;
+
+  const classificacao = alunos
+    .map((aluno) => ({
+      id_usuario: aluno.id_usuario,
+      nome: aluno.usuario.nome,
+      avatar: valorEquipado(aluno.itens, 'avatar'),
+      borda: valorEquipado(aluno.itens, 'borda'),
+      pontuacao: pontuacao(aluno)
+    }))
+    .sort((a, b) => b.pontuacao - a.pontuacao || a.id_usuario - b.id_usuario)
+    .map((aluno, indice) => ({
+      id_usuario: aluno.id_usuario,
+      posicao: indice + 1,
+      nome: aluno.nome,
+      avatar: aluno.avatar,
+      borda: aluno.borda,
+      [campo]: aluno.pontuacao
+    }));
 
   const meu = classificacao.find((aluno) => aluno.id_usuario === id_usuario);
   if (!meu) throw criarErro('Aluno não encontrado', 404);
 
-  const resposta = classificacao
-    .slice(0, 5)
-    .map((aluno) => ({ posicao: aluno.posicao, nome: aluno.nome }));
-
+  const resposta = classificacao.slice(0, 5);
   if (!resposta.some((aluno) => aluno.posicao === meu.posicao)) {
-    resposta.push({ posicao: meu.posicao, nome: meu.nome });
+    resposta.push(meu);
   }
 
   return resposta;

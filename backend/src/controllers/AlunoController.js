@@ -73,11 +73,20 @@ async function atualizarMe(req, res) {
 
 async function ranking(req, res) {
   try {
-    const classificacao = await AlunoService.ranking(req.usuario.id_usuario);
+    const classificacao = await AlunoService.ranking(req.usuario.id_usuario, 'moedas');
     return res.json(classificacao);
   } catch (erro) {
     return responderErro(res, erro);
   }
 }
 
-module.exports = { criar, me, buscar, listar, atualizarMe, ranking };
+async function rankingNivel(req, res) {
+  try {
+    const classificacao = await AlunoService.ranking(req.usuario.id_usuario, 'nivel');
+    return res.json(classificacao);
+  } catch (erro) {
+    return responderErro(res, erro);
+  }
+}
+
+module.exports = { criar, me, buscar, listar, atualizarMe, ranking, rankingNivel };

@@ -1756,33 +1756,87 @@ Output:
 
 [
     {
+        "id_usuario": 1,
         "posicao": 1,
-        "nome": "João"
+        "nome": "João",
+        "avatar": "/itens/avatar-azul.png",
+        "borda": "#FFD700",
+        "moedas": 100
     },
     {
+        "id_usuario": 2,
         "posicao": 2,
-        "nome": "Maria"
-    },
-    {
-        "posicao": 3,
-        "nome": "Pedro"
-    },
-    {
-        "posicao": 4,
-        "nome": "Ana"
-    },
-    {
-        "posicao": 5,
-        "nome": "Lucas"
-    },
-    {
-        "posicao": 730,
-        "nome": "Nome do meu usuario"
+        "nome": "Maria",
+        "avatar": null,
+        "borda": null,
+        "moedas": 90
     }
 ]
 ```
 
-A classificação usa as moedas do aluno em ordem decrescente. O retorno contém os 5 primeiros colocados e também o aluno autenticado, com a posição real dele no ranking. Quando o aluno já está no top 5, ele não é repetido.
+```text
+/api/ranking/moedas GET:
+
+Permissão: aluno
+
+INPUT:
+
+{}
+
+Output:
+
+[
+    {
+        "id_usuario": 1,
+        "posicao": 1,
+        "nome": "João",
+        "avatar": "/itens/avatar-azul.png",
+        "borda": "#FFD700",
+        "moedas": 100
+    },
+    {
+        "id_usuario": 2,
+        "posicao": 2,
+        "nome": "Maria",
+        "avatar": null,
+        "borda": null,
+        "moedas": 90
+    }
+]
+```
+
+```text
+/api/ranking/nivel GET:
+
+Permissão: aluno
+
+INPUT:
+
+{}
+
+Output:
+
+[
+    {
+        "id_usuario": 2,
+        "posicao": 1,
+        "nome": "Maria",
+        "avatar": null,
+        "borda": null,
+        "nivel": 3
+    },
+    {
+        "id_usuario": 1,
+        "posicao": 2,
+        "nome": "João",
+        "avatar": "/itens/avatar-azul.png",
+        "borda": "#FFD700",
+        "nivel": 2.5
+    }
+]
+```
+
+`/api/ranking` e `/api/ranking/moedas` ordenam pelas moedas. `/api/ranking/nivel` ordena pela média dos níveis de ensino dos módulos do aluno. `avatar` e `borda` trazem o valor do item equipado (`null` quando não há). O retorno contém os 5 primeiros colocados e também o aluno autenticado, com a posição real dele no ranking. Quando o aluno já está no top 5, ele não é repetido.
 
 ---
 
