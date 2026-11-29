@@ -15,7 +15,7 @@ export default function TelaRanking() {
     useEffect(() => {
         const carregarRankMoedas = async () => {
             try {
-                const response = await axios.get("/api/ranking", {
+                const response = await axios.get("/api/ranking/moedas", {
                     headers: {
                         Authorization: `Bearer ${localStorage.getItem("token")}`
                     }
@@ -27,7 +27,7 @@ export default function TelaRanking() {
         }
         const carregarRankNivel = async () => {
             try {
-                const response = await axios.get("/api/ranking", {
+                const response = await axios.get("/api/ranking/nivel", {
                     headers: {
                         Authorization: `Bearer ${localStorage.getItem("token")}`
                     }
@@ -77,7 +77,7 @@ export default function TelaRanking() {
                                 <p>{item.posicao}</p>
                             </div>
                             <div className={Style.infoUser}>
-                                <img src={item?.avatar || "/imgs/boy_black.webp"} 
+                                <img src={item?.avatar || "/imgs/avatar-default.webp"}
                                     alt="Imagem de Avatar do Usuário"
                                     style={{ border: `0.2rem solid ${item?.borda || "#000"}` }}
                                 />

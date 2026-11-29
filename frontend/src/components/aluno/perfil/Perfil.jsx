@@ -55,7 +55,7 @@ export default function TelaPerfil() {
                 style={{ background: dadosUser?.fundo || "#000" }}
             >
                 <div className={Style.informacaoUser}>
-                    <img src={dadosUser?.avatar || "/imgs/boy_black.webp"} alt="Avatar"
+                    <img src={dadosUser?.avatar || "/imgs/avatar-default.webp"} alt="Avatar"
                         style={{ border: `0.2rem solid ${dadosUser?.borda || "#000"}` }}
                     />
                     <div className={Style.textoInfo}>

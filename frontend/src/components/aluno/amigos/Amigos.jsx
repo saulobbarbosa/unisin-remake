@@ -172,7 +172,7 @@ export default function TelaAmigos() {
                             <div key={amigo.id_usuario} className={Style.cardAmigo}>
                                 <div className={Style.avatarAmigo}>
                                     <img
-                                        src={amigo?.avatar || "/imgs/boy_black.webp"}
+                                        src={amigo?.avatar || "/imgs/avatar-default.webp"}
                                         alt="Avatar dos Amigos"
                                         style={{
                                             border: `0.2rem solid ${amigo?.borda || "#000"}`
@@ -247,7 +247,8 @@ export default function TelaAmigos() {
                             return (
                                 <div key={`pvp-${index}`} className={Style.cardAmigo}>
                                     <div className={Style.avatarAmigo}>
-                                        <img src={jogador?.avatar} alt={jogador?.nome || "Jogador"}
+                                        <img src={jogador?.avatar || "/imgs/avatar-default.webp"} 
+                                            alt={jogador?.nome || "Jogador"}
                                             style={{ border: `0.2rem solid ${jogador?.borda || "transparent"}` }}
                                         />
                                     </div>
@@ -273,7 +274,7 @@ export default function TelaAmigos() {
                         {solicitacoes.map(amigo => (
                             <div key={amigo.id} className={Style.cardAmigo}>
                                 <div className={Style.avatarAmigo}>
-                                    <img src={amigo.avatar} alt={amigo.nome}
+                                    <img src={amigo?.avatar || "/imgs/avatar-default.webp"} alt={amigo.nome}
                                         style={{ border: `0.2rem solid ${amigo.borda}` }}
                                     />
                                 </div>
@@ -314,7 +315,7 @@ export default function TelaAmigos() {
                             {usuariosEncontrados.map(usuario => (
                                 <div key={usuario.id_usuario} className={Style.cardAmigo}>
                                     <div className={Style.avatarAmigo}>
-                                        <img src={usuario?.avatar || "/imgs/boy_black.webp"}
+                                        <img src={usuario?.avatar || "/imgs/avatar-default.webp"}
                                             alt="Avatar do User Encontrado"
                                         />
                                     </div>

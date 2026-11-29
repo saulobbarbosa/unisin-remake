@@ -61,7 +61,7 @@ export default function CompHeaderAluno({ usuario, logout }) {
                 <div className={Style.usuario}
                     onClick={() => { setBarraAberta(true) }}
                 >
-                    <img src={dadosHeader?.avatar?.valor || "/imgs/boy_black.webp"} alt="Avatar"
+                    <img src={dadosHeader?.avatar?.valor || "/imgs/avatar-default.webp"} alt="Avatar"
                         className={Style.avatar}
                         style={{ border: `0.188rem solid ${dadosHeader?.borda?.valor || "#000"}` }}
                     />
