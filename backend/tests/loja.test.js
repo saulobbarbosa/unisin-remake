@@ -245,3 +245,61 @@ test('item inativo não aparece nem pode ser comprado', async () => {
     .send({});
   expect(compra.status).toBe(400);
 });
+
+test('seed contém bordas, fundos, avatares e títulos iniciais', async () => {
+  const lista = await request(app)
+    .get('/api/loja/itens')
+    .set('Authorization', `Bearer ${tokenAluno}`);
+
+  const nomesSeed = [
+    'Borda Vermelha',
+    'Borda Verde',
+    'Borda Azul',
+    'Borda Marrom',
+    'Borda Preta',
+    'Borda Amarela',
+    'Fundo Vermelho',
+    'Fundo Verde',
+    'Fundo Azul',
+    'Fundo Marrom',
+    'Fundo Preta',
+    'Fundo Amarela',
+    'Avatar Moreno',
+    'Avatar Ruivo',
+    'Avatar Loiro',
+    'Avatar Morena',
+    'Avatar Ruiva',
+    'Avatar Loira',
+    'Novato',
+    'Guerreiro',
+    'O Sábio',
+    'Lenda UNISIN',
+    'Mestre da Matérias',
+    'QI Negativo'
+  ];
+
+  const seed = lista.body.filter((item) => nomesSeed.includes(item.nome));
+  expect(seed).toHaveLength(24);
+
+  const porNome = new Map(seed.map((item) => [item.nome, item]));
+  expect(porNome.get('Borda Vermelha')).toMatchObject({
+    categoria: 'borda',
+    preco: 5500,
+    valor: '#FF0000'
+  });
+  expect(porNome.get('Fundo Verde')).toMatchObject({
+    categoria: 'fundo',
+    preco: 1000,
+    valor: '#3A7BFD'
+  });
+  expect(porNome.get('Avatar Ruivo')).toMatchObject({
+    categoria: 'avatar',
+    preco: 1500,
+    valor: '/imgs/boy_red.webp'
+  });
+  expect(porNome.get('Mestre da Matérias')).toMatchObject({
+    categoria: 'titulo',
+    preco: 500,
+    valor: 'Mestre da Matérias'
+  });
+});
