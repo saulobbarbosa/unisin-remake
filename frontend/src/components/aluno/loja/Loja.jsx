@@ -13,12 +13,16 @@ export default function TelaLoja() {
         { id: "titulos", titulo: "Títulos" },
     ];
     //
-    const [dadosLoja, setDadosLoja] = useState({});
-    const [dadosUser, setDadosUser] = useState([]);
+    const [dadosLoja, setDadosLoja] = useState([]);
+    const [dadosUser, setDadosUser] = useState(null);
 
     const carregarDados = async () => {
         try {
-            const response = await axios.get("/dadosJson/loja.json");
+            const response = await axios.get("/api/loja/itens", {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem("token")}`
+                }
+            });
             setDadosLoja(response.data);
         } catch (error) {
             console.error("Erro ao carregar os Dados da loja", error);
@@ -27,26 +31,26 @@ export default function TelaLoja() {
 
     const getMoedasUser = async () => {
         try {
-            const response = await axios.get("/dadosJson/usuarios.json");
-            const idUser = localStorage.getItem("id");
-            const usuario = response.data.find(u => String(u.id) === String(idUser));
-            if (!usuario) {
-                console.error("Usuário não encontrado para o ID:", idUser);
-                return;
-            }
-            setDadosUser(usuario);
+            const response = await axios.get("/api/usuarios/me", {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem("token")}`
+                }
+            });
+            setDadosUser(response.data);
         } catch (error) {
             console.error("Erro ao carregar moedas do usuário", error);
         }
     }
 
     const categoriaDados = {
-        bordas: "bordas",
-        backgrounds: "backgrounds",
-        avatares: "avatares",
-        titulos: "titulos",
+        bordas: "borda",
+        backgrounds: "background",
+        avatares: "avatar",
+        titulos: "titulo",
     };
-    const itensExibidos = dadosLoja[categoriaDados[menuOpcoes]] || [];
+    const itensExibidos = dadosLoja.filter(
+        item => item.categoria === categoriaDados[menuOpcoes]
+    );
 
     useEffect(() => {
         carregarDados();
@@ -61,7 +65,7 @@ export default function TelaLoja() {
             ? "comprar"
             : "block";
     };
-    
+
     return (
         <div className={Style.containerLoja}>
             {/* Header Loja */}
@@ -71,21 +75,18 @@ export default function TelaLoja() {
                         <i className="fa-solid fa-bag-shopping"></i>
                         <h1>Loja</h1>
                     </div>
-                    <p>
-                        Personalize seu perfil com itens exclusivos.
-                    </p>
+                    <p>Personalize seu perfil com itens exclusivos.</p>
                 </div>
                 <div className={Style.parteEsquerdaHeader}>
                     <img src={require('../../../imgs/moeda.png')} alt="Icon de Moeda" />
-                    <p>{dadosUser.moedas}</p>
+                    <p>{dadosUser?.moedas}</p>
                 </div>
             </div>
             {/* Menu de Navegação da Loja */}
             <div className={Style.divMenuLoja}>
                 {opcoesMenu.map((opcao) => (
                     <div key={opcao.id}
-                        className={`${Style.opcaoMenu} ${menuOpcoes === opcao.id ? Style.opcaoMenuAtiva : ""
-                            }`}
+                        className={`${Style.opcaoMenu} ${menuOpcoes === opcao.id ? Style.opcaoMenuAtiva : ""}`}
                         onClick={() => { setMenuOpcoes(opcao.id) }}
                     >
                         <h1>{opcao.titulo}</h1>
@@ -95,31 +96,31 @@ export default function TelaLoja() {
             {/* Exibição dos Itens/Produtos */}
             <div className={Style.divExibirItens}>
                 {itensExibidos.map((item) => (
-                    <div className={Style.cardItem} key={item.id}>
+                    <div className={Style.cardItem} key={item.id_item_loja}>
                         <div className={Style.previewItem}
                             style={
                                 menuOpcoes !== "backgrounds" ? {
                                     background: "linear-gradient(to bottom right, #0f172a, #1e293b)"
-                                } : { background: item.color }
+                                } : { background: item.valor }
                             }
                         >
                             {menuOpcoes === "bordas" && (
                                 <div className={Style.previewAvatar}>
-                                    <img src={dadosUser.avatar} alt="Avatar"
-                                        style={{ border: `0.3rem solid ${item.color}` }}
+                                    <img src={dadosUser?.avatar || "/imgs/boy_black.webp"} alt="Avatar"
+                                        style={{ border: `0.3rem solid ${item.valor}` }}
                                     />
                                 </div>
                             )}
                             {menuOpcoes === "avatares" && (
                                 <div className={Style.previewAvatar}>
-                                    <img src={item.img} alt="Avatar"
-                                        style={{ border: `0.3rem solid ${dadosUser.borda}` }}
+                                    <img src={item.valor} alt="Avatar"
+                                        style={{ border: `0.3rem solid ${dadosUser?.borda || "#000"}` }}
                                     />
                                 </div>
                             )}
                             {menuOpcoes === "titulos" && (
                                 <div className={Style.previewTitulo}>
-                                    <h1>{item.titulo}</h1>
+                                    <h1>{item.valor}</h1>
                                 </div>
                             )}
                         </div>
@@ -132,22 +133,26 @@ export default function TelaLoja() {
                                 <p>{item.preco}</p>
                             </div>
                             {/* Botão de ação do Item */}
-                            <div className={`${Style.btnAcao}
-                                ${verificarCompra(dadosUser.moedas, item.preco) === "block" ?
-                                    Style.btnAcaoBlock : Style.btnAcaoComprar
-                                }`}
-                            >
-                                {verificarCompra(dadosUser.moedas, item.preco) === "block" ? (
-                                    <i className="fa-solid fa-lock"></i>
-                                ) : null}
-                                <p>
-                                    Comprar
-                                </p>
-                            </div>
-                            {/* <div className={`${Style.btnAcao} ${Style.btnAcaoAdquirido}`}>
-                                <i className="fa-solid fa-check"></i>
-                                <p>Adquirido</p>
-                            </div> */}
+                            {item.ativo ? (
+                                <div className={`${Style.btnAcao}
+                                        ${verificarCompra(dadosUser?.moedas, item.preco) === "block" ?
+                                            Style.btnAcaoBlock : Style.btnAcaoComprar
+                                        }
+                                    `}
+                                >
+                                    {verificarCompra(dadosUser?.moedas, item.preco) === "block" ? (
+                                        <i className="fa-solid fa-lock"></i>
+                                    ) : null}
+                                    <p>
+                                        Comprar
+                                    </p>
+                                </div>
+                            ) : (
+                                <div className={`${Style.btnAcao} ${Style.btnAcaoAdquirido}`}>
+                                    <i className="fa-solid fa-check"></i>
+                                    <p>Adquirido</p>
+                                </div>
+                            )}
                         </div>
                     </div>
                 ))}
