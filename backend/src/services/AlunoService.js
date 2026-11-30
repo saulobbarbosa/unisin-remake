@@ -6,7 +6,7 @@ const {
   ItemLoja
 } = require('../models');
 const NivelService = require('./NivelService');
-const { categoriaCanonica } = require('./LojaService');
+const { categoriaCanonica, aparencia } = require('./LojaService');
 const { criarErro } = require('../utils/erro');
 
 function formatar(aluno, nivel) {
@@ -30,10 +30,21 @@ async function listar() {
   return alunos.map((aluno) => formatar(aluno, niveis.get(aluno.id_usuario) || 0));
 }
 
-async function buscarPorId(id_usuario) {
+async function buscarPorId(id_usuario, incluirAparencia = false) {
   const aluno = await Aluno.findByPk(id_usuario, { include: incluir });
   if (!aluno) throw criarErro('Aluno não encontrado', 404);
-  return formatar(aluno, await NivelService.nivelMedio(id_usuario));
+
+  const dados = formatar(aluno, await NivelService.nivelMedio(id_usuario));
+  if (!incluirAparencia) return dados;
+
+  const equipada = await aparencia(id_usuario);
+  return {
+    ...dados,
+    avatar: equipada.avatar ? equipada.avatar.valor : null,
+    borda: equipada.borda ? equipada.borda.valor : null,
+    titulo: equipada.titulo ? equipada.titulo.valor : null,
+    fundo: equipada.fundo ? equipada.fundo.valor : null
+  };
 }
 
 async function atualizarMe(id_usuario, dados) {

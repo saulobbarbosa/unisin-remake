@@ -201,9 +201,15 @@ Output:
     "email": "maria@exemplo.com",
     "moedas": 90,
     "vitorias_pvp": 1,
-    "nivel": 1
+    "nivel": 1,
+    "avatar": "/imgs/girl_red.webp",
+    "borda": "#FF0000",
+    "titulo": "Novato",
+    "fundo": "#3A7BFD"
 }
 ```
+
+`avatar`, `borda`, `titulo` e `fundo` trazem o valor do item equipado na categoria (`null` quando não há item equipado).
 
 ```text
 /api/alunos GET:

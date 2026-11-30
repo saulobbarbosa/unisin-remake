@@ -223,6 +223,22 @@ test('retorna a aparência equipada por categoria', async () => {
   });
 });
 
+test('consulta de aluno por id inclui aparência equipada', async () => {
+  const resposta = await request(app)
+    .get(`/api/alunos/${idAluno}`)
+    .set('Authorization', `Bearer ${tokenAluno}`);
+
+  expect(resposta.status).toBe(200);
+  expect(resposta.body).toMatchObject({
+    id_usuario: idAluno,
+    nome: 'Aluno Loja',
+    avatar: '/itens/avatar-verde.png',
+    borda: '#FFD700',
+    titulo: '/titulos/mestre.png',
+    fundo: null
+  });
+});
+
 test('item inativo não aparece nem pode ser comprado', async () => {
   await request(app)
     .patch(`/api/loja/itens/${idItemBorda}/status`)
