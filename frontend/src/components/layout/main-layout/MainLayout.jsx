@@ -56,6 +56,25 @@ export default function TelaLayout() {
         carregarDados();
     }, [navigate, token]);
 
+    useEffect(() => {
+        const atualizarUsuario = async () => {
+            try {
+                const response = await axios.get("/api/usuarios/me", {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`
+                    }
+                });
+                setUsuario(response.data);
+            } catch (error) {
+                console.error("Erro ao Atualizar Dados do Usuário: ", error);
+            }
+        };
+        window.addEventListener("atualizaHeader", atualizarUsuario);
+        return () => {
+            window.removeEventListener("atualizaHeader", atualizarUsuario);
+        };
+    }, []);
+
     // Verifica se está na rota de configuração
     useEffect(() => {
         if (!usuario || location.pathname !== "/configuracao") {
@@ -77,7 +96,7 @@ export default function TelaLayout() {
     // Função Logout
     const logout = async () => {
         try {
-            if(!token){
+            if (!token) {
                 return;
             }
             await axios.post("/api/auth/logout", {}, {

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import Swal from "sweetalert2";
 
 import Style from "./loja.module.css";
 
@@ -14,9 +15,10 @@ export default function TelaLoja() {
     ];
 
     const [dadosLoja, setDadosLoja] = useState([]);
+    const [itensInventario, setItensInventario] = useState([]);
     const [dadosUser, setDadosUser] = useState(null);
 
-    const carregarDados = async () => {
+    const carregarDadosLoja = async () => {
         try {
             const response = await axios.get("/api/loja/itens", {
                 headers: {
@@ -28,6 +30,26 @@ export default function TelaLoja() {
             console.error("Erro ao carregar os Dados da loja", error);
         }
     }
+
+    const carregarInventario = async () => {
+        try {
+            const response = await axios.get("/api/loja/inventario", {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem("token")}`
+                }
+            });
+
+            setItensInventario(response.data);
+        } catch (error) {
+            console.error("Erro ao carregar o inventário: ", error);
+        }
+    }
+
+    const itemAdquirido = (idItem) => {
+        return itensInventario.some(
+            item => item.id_item_loja === idItem
+        );
+    };
 
     const carregarDadosUser = async () => {
         try {
@@ -58,7 +80,8 @@ export default function TelaLoja() {
     );
 
     useEffect(() => {
-        carregarDados();
+        carregarDadosLoja();
+        carregarInventario();
         carregarDadosUser();
     }, []);
 
@@ -70,6 +93,21 @@ export default function TelaLoja() {
             ? "comprar"
             : "block";
     };
+
+    const alertComprar = (nome, idItem) => {
+        Swal.fire({
+            title: `Comprar ${nome}?`,
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: "Sim, Comprar!",
+            cancelButtonColor: "#d33",
+            confirmButtonColor: "#012663"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                comprarItem(idItem);
+            }
+        });
+    }
 
     const comprarItem = async (idItem) => {
         try {
@@ -84,7 +122,8 @@ export default function TelaLoja() {
                 moedas: response.data.moedas
             }));
             // Atualiza os itens da loja
-            carregarDados();
+            carregarDadosLoja();
+            window.dispatchEvent(new Event("atualizaHeader"));
         } catch (error) {
             console.error("Erro ao Comprar Item: ", error);
         }
@@ -157,7 +196,12 @@ export default function TelaLoja() {
                                 <p>{item.preco}</p>
                             </div>
                             {/* Botão de ação do Item */}
-                            {item.ativo ? (
+                            {itemAdquirido(item.id_item_loja) ? (
+                                <div className={`${Style.btnAcao} ${Style.btnAcaoAdquirido}`}>
+                                    <i className="fa-solid fa-check"></i>
+                                    <p>Adquirido</p>
+                                </div>
+                            ) : item?.ativo ? (
                                 <div className={`${Style.btnAcao}
                                         ${verificarCompra(dadosUser?.moedas, item.preco) === "block" ?
                                         Style.btnAcaoBlock : Style.btnAcaoComprar
@@ -165,21 +209,19 @@ export default function TelaLoja() {
                                     `}
                                     onClick={() => {
                                         if (verificarCompra(dadosUser?.moedas, item.preco) === "comprar") {
-                                            comprarItem(item.id_item_loja);
+                                            alertComprar(item?.nome, item.id_item_loja);
                                         }
                                     }}
                                 >
                                     {verificarCompra(dadosUser?.moedas, item.preco) === "block" ? (
                                         <i className="fa-solid fa-lock"></i>
                                     ) : null}
-                                    <p>
-                                        Comprar
-                                    </p>
+                                    <p>Comprar</p>
                                 </div>
                             ) : (
-                                <div className={`${Style.btnAcao} ${Style.btnAcaoAdquirido}`}>
-                                    <i className="fa-solid fa-check"></i>
-                                    <p>Adquirido</p>
+                                <div className={`${Style.btnAcao} ${Style.btnAcaoBlock}`}>
+                                    <i className="fa-solid fa-lock"></i>
+                                    <p>Indisponível</p>
                                 </div>
                             )}
                         </div>

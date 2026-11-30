@@ -12,49 +12,55 @@ export default function TelaInventario() {
         { id: "avatares", titulo: "Avatares" },
         { id: "titulos", titulo: "Títulos" },
     ];
-    //
-    const [dadosUser, setDadosUser] = useState([]);
-    const [itens, setItens] = useState({});
 
-    const carregarDados = async () => {
+    const [dadosUser, setDadosUser] = useState(null);
+    const [itens, setItens] = useState([]);
+
+    const carregarDadosUser = async () => {
         try {
-            const response = await axios.get("/dadosJson/usuarios.json");
-            const idUser = localStorage.getItem("id");
-            const usuario = response.data.find(u => String(u.id) === String(idUser));
-            if (!usuario) {
-                console.error("Usuário não encontrado para o ID:", idUser);
-                return;
-            }
-            setDadosUser(usuario);
+            const headers = {
+                Authorization: `Bearer ${localStorage.getItem("token")}`
+            };
+            const [responseUser, responseAparencia] = await Promise.all([
+                axios.get("/api/usuarios/me", { headers }),
+                axios.get("/api/loja/aparencia", { headers })
+            ]);
+            setDadosUser({
+                ...responseUser.data,
+                ...responseAparencia.data
+            });
         } catch (error) {
-            console.error("Erro ao carregar dados", error);
+            console.error("Erro ao carregar moedas do usuário", error);
         }
     }
 
     const carregarItens = async () => {
         try {
-            const response = await axios.get("/dadosJson/loja.json");
+            const response = await axios.get("/api/loja/inventario", {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem("token")}`
+                }
+            });
             setItens(response.data);
         } catch (error) {
-            console.error("Erro ao carregar os Dados da loja", error);
+            console.error("Erro ao carregar os Dados do inventario: ", error);
         }
     }
 
     const categoriaDados = {
-        bordas: "bordas",
-        backgrounds: "backgrounds",
-        avatares: "avatares",
-        titulos: "titulos",
+        bordas: "borda",
+        backgrounds: "fundo",
+        avatares: "avatar",
+        titulos: "titulo",
     };
-    const itensExibidos = itens[categoriaDados[menuOpcoes]] || [];
+    const itensExibidos = itens.filter(
+        item => item.categoria === categoriaDados[menuOpcoes]
+    );
 
     useEffect(() => {
-        carregarDados();
+        carregarDadosUser();
         carregarItens();
     }, []);
-
-    // Função para verificar se o item está equipado
-    const isEquipado = false;
 
     return (
         <div className={Style.containerInventario}>
@@ -67,10 +73,10 @@ export default function TelaInventario() {
                     <div className={Style.preview}
                         style={{ background: dadosUser?.fundo || "#0f172a" }}
                     >
-                        <img src={dadosUser?.avatar || "/imagens/avatar-padrao.png"} alt="Avatar"
-                            style={{ border: `0.3rem solid ${dadosUser?.borda || "#64748b"}` }}
+                        <img src={dadosUser?.avatar || "/imgs/avatar-default.webp"} alt="Avatar"
+                            style={{ border: `0.3rem solid ${dadosUser?.borda || "#000"}` }}
                         />
-                        <h1>{dadosUser.titulo}</h1>
+                        <h1>{dadosUser?.titulo}</h1>
                     </div>
                     <div className={Style.divEquipadosTexto}>
                         <div className={Style.textoEquipado}>
@@ -82,8 +88,8 @@ export default function TelaInventario() {
                         <div className={Style.textoEquipado}
                             style={{ textAlign: "center", maxWidth: "60%" }}
                         >
-                            <p>{dadosUser?.nomeAvatar || "---"}</p>
-                            <p>{dadosUser?.borda || "---"}</p>
+                            <p>{dadosUser?.avatar?.nome || "---"}</p>
+                            <p>{dadosUser?.borda?.nome || "---"}</p>
                             <p>{dadosUser?.fundo || "---"}</p>
                             <p>{dadosUser?.titulo || "---"}</p>
                         </div>
@@ -106,58 +112,64 @@ export default function TelaInventario() {
                     </div>
                     {/* Exibição dos Itens/Produtos */}
                     <div className={Style.divExibirItens}>
-                        {itensExibidos.map((item) => (
-                            <div className={Style.cardItem} key={item.id}>
-                                <div className={Style.previewItem}
-                                    style={
-                                        menuOpcoes !== "backgrounds" ? {
-                                            background:
-                                                "linear-gradient(to bottom right, #0f172a, #1e293b)"
-                                        } : { background: item.color }
-                                    }
-                                >
-                                    {menuOpcoes === "bordas" && (
-                                        <div className={Style.previewAvatar}>
-                                            <img src={dadosUser.avatar} alt="Avatar"
-                                                style={{ border: `0.3rem solid ${item.color}` }}
-                                            />
-                                        </div>
-                                    )}
-                                    {menuOpcoes === "avatares" && (
-                                        <div className={Style.previewAvatar}>
-                                            <img src={item.img} alt="Avatar"
-                                                style={{ border: `0.3rem solid ${dadosUser.borda}` }}
-                                            />
-                                        </div>
-                                    )}
-                                    {menuOpcoes === "titulos" && (
-                                        <div className={Style.previewTitulo}>
-                                            <h1>{item.titulo}</h1>
-                                        </div>
-                                    )}
-                                </div>
-                                <div className={Style.divNomeBotao}>
-                                    {/* Nome do Item */}
-                                    <h1>{item.nome}</h1>
-                                    {/* Botão de ação do Item */}
-                                    <div className={`
-                                        ${Style.btnAcao}
-                                        ${isEquipado ?
-                                            Style.btnEquipado : Style.btnEquipar
-                                        }`}
+                        {itensExibidos.map((item) => {
+                            const isEquipado = item.equipado;
+                            return (
+                                <div className={Style.cardItem} key={item.id_item_loja}>
+                                    <div className={Style.previewItem}
+                                        style={
+                                            menuOpcoes !== "backgrounds" ? {
+                                                background:
+                                                    "linear-gradient(to bottom right, #0f172a, #1e293b)"
+                                            } : { background: item.valor }
+                                        }
                                     >
-                                        {isEquipado ? (
-                                            <i className="fa-solid fa-check"></i>
-                                        ) : null}
-                                        <p>
+                                        {menuOpcoes === "bordas" && (
+                                            <div className={Style.previewAvatar}>
+                                                <img src={dadosUser?.avatar || "/imgs/avatar-default.webp"}
+                                                    alt="Avatar"
+                                                    style={{ border: `0.3rem solid ${item.valor}` }}
+                                                />
+                                            </div>
+                                        )}
+                                        {menuOpcoes === "avatares" && (
+                                            <div className={Style.previewAvatar}>
+                                                <img src={item.valor} alt="Avatar"
+                                                    style={{
+                                                        border: `0.3rem solid 
+                                                        ${dadosUser?.borda?.valor || "#000"}`
+                                                    }}
+                                                />
+                                            </div>
+                                        )}
+                                        {menuOpcoes === "titulos" && (
+                                            <div className={Style.previewTitulo}>
+                                                <h1>{item.nome}</h1>
+                                            </div>
+                                        )}
+                                    </div>
+                                    <div className={Style.divNomeBotao}>
+                                        {/* Nome do Item */}
+                                        <h1>{item.nome}</h1>
+                                        {/* Botão de ação do Item */}
+                                        <div className={`${Style.btnAcao}
+                                            ${isEquipado ?
+                                                Style.btnEquipado : Style.btnEquipar
+                                            }`}
+                                        >
                                             {isEquipado ? (
-                                                "Equipado"
-                                            ) : "Equipar"}
-                                        </p>
+                                                <i className="fa-solid fa-check"></i>
+                                            ) : null}
+                                            <p>
+                                                {isEquipado ? (
+                                                    "Equipado"
+                                                ) : "Equipar"}
+                                            </p>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 </div>
             </div>
