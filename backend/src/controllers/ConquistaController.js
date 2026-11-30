@@ -10,15 +10,6 @@ async function listar(req, res) {
   }
 }
 
-async function minhas(req, res) {
-  try {
-    const conquistas = await ConquistaService.minhas(req.usuario.id_usuario);
-    return res.json(conquistas);
-  } catch (erro) {
-    return responderErro(res, erro);
-  }
-}
-
 async function criar(req, res) {
   try {
     const conquista = await ConquistaService.criar(req.body);
@@ -52,4 +43,4 @@ async function alterarStatus(req, res) {
   }
 }
 
-module.exports = { listar, minhas, criar, atualizar, alterarStatus };
+module.exports = { listar, criar, atualizar, alterarStatus };

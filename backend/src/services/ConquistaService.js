@@ -44,26 +44,48 @@ function validar(dados, parcial = false) {
   }
 }
 
+async function calcularProgresso(id_aluno, transaction) {
+  const [aluno, atividadesConcluidas, itensComprados, nivel] = await Promise.all([
+    Aluno.findByPk(id_aluno, { transaction }),
+    AlunoAtividade.count({ where: { id_usuario: id_aluno }, transaction }),
+    AlunoItemLoja.count({ where: { aluno_id_usuario: id_aluno }, transaction }),
+    NivelService.nivelMedio(id_aluno, transaction)
+  ]);
+
+  if (!aluno) return null;
+
+  return {
+    atividades_concluidas: atividadesConcluidas,
+    vitorias_pvp: aluno.vitorias_pvp,
+    itens_comprados: itensComprados,
+    nivel_ensino: nivel
+  };
+}
+
+function formatarComProgresso(conquista, valores) {
+  return {
+    id_conquista: conquista.id_conquista,
+    nome_conquista: conquista.nome_conquista,
+    descricao: conquista.descricao,
+    imagem: conquista.imagem,
+    tipo_requisito: conquista.tipo_requisito,
+    valor_atual: valores ? valores[conquista.tipo_requisito] || 0 : null,
+    valor_requisito: conquista.valor_requisito,
+    ativa: Boolean(conquista.ativa)
+  };
+}
+
 async function listar(solicitante) {
   const where = solicitante.tipo === 'administrador' ? {} : { ativa: true };
   const conquistas = await Conquista.findAll({
     where,
     order: [['id_conquista', 'ASC']]
   });
-  return conquistas.map(formatar);
-}
 
-async function minhas(id_aluno) {
-  const registros = await AlunoConquista.findAll({
-    where: { aluno_id_usuario: id_aluno },
-    include: [{ model: Conquista, as: 'conquista' }],
-    order: [['data_desbloqueio', 'DESC']]
-  });
+  const valores =
+    solicitante.tipo === 'aluno' ? await calcularProgresso(solicitante.id_usuario) : null;
 
-  return registros.map((registro) => ({
-    ...formatar(registro.conquista),
-    data_desbloqueio: registro.data_desbloqueio
-  }));
+  return conquistas.map((conquista) => formatarComProgresso(conquista, valores));
 }
 
 async function criar(dados) {
@@ -120,23 +142,11 @@ async function alterarStatus(id_conquista, ativa) {
 }
 
 async function verificarConquistas(id_aluno, transaction) {
-  const aluno = await Aluno.findByPk(id_aluno, { transaction });
-  if (!aluno) return [];
-
   const conquistas = await Conquista.findAll({ where: { ativa: true }, transaction });
   if (conquistas.length === 0) return [];
 
-  const [atividadesConcluidas, itensComprados] = await Promise.all([
-    AlunoAtividade.count({ where: { id_usuario: id_aluno }, transaction }),
-    AlunoItemLoja.count({ where: { aluno_id_usuario: id_aluno }, transaction })
-  ]);
-
-  const valores = {
-    atividades_concluidas: atividadesConcluidas,
-    vitorias_pvp: aluno.vitorias_pvp,
-    itens_comprados: itensComprados,
-    nivel_ensino: await NivelService.nivelMedio(id_aluno, transaction)
-  };
+  const valores = await calcularProgresso(id_aluno, transaction);
+  if (!valores) return [];
 
   const desbloqueadas = [];
 
@@ -159,7 +169,6 @@ async function verificarConquistas(id_aluno, transaction) {
 
 module.exports = {
   listar,
-  minhas,
   criar,
   atualizar,
   alterarStatus,

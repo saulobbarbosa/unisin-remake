@@ -76,7 +76,7 @@ test('rejeita tipo de requisito inválido', async () => {
   expect(resposta.status).toBe(400);
 });
 
-test('verificação desbloqueia uma única vez e minhas conquistas reflete', async () => {
+test('verificação desbloqueia uma única vez e rota mostra o progresso', async () => {
   await Aluno.update({ vitorias_pvp: 5 }, { where: { id_usuario: idAluno } });
 
   const primeira = await ConquistaService.verificarConquistas(idAluno);
@@ -86,11 +86,16 @@ test('verificação desbloqueia uma única vez e minhas conquistas reflete', asy
   const segunda = await ConquistaService.verificarConquistas(idAluno);
   expect(segunda).toHaveLength(0);
 
-  const minhas = await request(app)
-    .get('/api/conquistas/minhas')
+  const lista = await request(app)
+    .get('/api/conquistas')
     .set('Authorization', `Bearer ${tokenAluno}`);
-  expect(minhas.body).toHaveLength(1);
-  expect(minhas.body[0].id_conquista).toBe(idConquista);
+  expect(lista.body).toHaveLength(1);
+  expect(lista.body[0]).toMatchObject({
+    id_conquista: idConquista,
+    valor_atual: 5,
+    valor_requisito: 5,
+    ativa: true
+  });
 });
 
 test('lista conquistas ativas e oculta inativas', async () => {
@@ -147,4 +152,34 @@ test('administrador edita conquista', async () => {
 
   expect(resposta.status).toBe(200);
   expect(resposta.body.nome_conquista).toBe('Cinco vitórias PvP');
+});
+
+test('lista mostra progresso de conquista ainda não atingida', async () => {
+  const conquista = await request(app)
+    .post('/api/conquistas')
+    .set('Authorization', `Bearer ${tokenAdmin}`)
+    .send({
+      nome_conquista: 'Dez vitórias',
+      tipo_requisito: 'vitorias_pvp',
+      valor_requisito: 10
+    });
+  expect(conquista.status).toBe(201);
+
+  const lista = await request(app)
+    .get('/api/conquistas')
+    .set('Authorization', `Bearer ${tokenAluno}`);
+
+  const pendente = lista.body.find(
+    (item) => item.id_conquista === conquista.body.id_conquista
+  );
+  expect(pendente).toEqual({
+    id_conquista: conquista.body.id_conquista,
+    nome_conquista: 'Dez vitórias',
+    descricao: null,
+    imagem: null,
+    tipo_requisito: 'vitorias_pvp',
+    valor_atual: 5,
+    valor_requisito: 10,
+    ativa: true
+  });
 });

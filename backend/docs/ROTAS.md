@@ -1437,40 +1437,18 @@ Output:
 [
     {
         "id_conquista": 1,
-        "nome_conquista": "Primeira atividade",
-        "descricao": "Conclua sua primeira atividade",
-        "imagem": "/conquistas/primeira-atividade.png",
+        "nome_conquista": "10 atividades!",
+        "descricao": "Conclua 10 atividades",
+        "imagem": "/conquistas/sla.png",
         "tipo_requisito": "atividades_concluidas",
-        "valor_requisito": 1,
+        "valor_atual": 3,
+        "valor_requisito": 10,
         "ativa": true
     }
 ]
 ```
 
-```text
-/api/conquistas/minhas GET:
-
-Permissão: aluno
-
-INPUT:
-
-{}
-
-Output:
-
-[
-    {
-        "id_conquista": 1,
-        "nome_conquista": "Primeira atividade",
-        "descricao": "Conclua sua primeira atividade",
-        "imagem": "/conquistas/primeira-atividade.png",
-        "tipo_requisito": "atividades_concluidas",
-        "valor_requisito": 1,
-        "ativa": true,
-        "data_desbloqueio": "2026-11-20T12:10:00.000Z"
-    }
-]
-```
+`valor_atual` é o progresso do aluno autenticado no requisito. Para administrador, `valor_atual` é `null`. Conquistas inativas não aparecem para alunos.
 
 ```text
 /api/conquistas POST:
