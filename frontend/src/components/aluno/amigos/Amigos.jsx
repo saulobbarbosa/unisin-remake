@@ -317,6 +317,7 @@ export default function TelaAmigos() {
                                     <div className={Style.avatarAmigo}>
                                         <img src={usuario?.avatar || "/imgs/avatar-default.webp"}
                                             alt="Avatar do User Encontrado"
+                                            style={{ border: `0.2rem solid ${usuario?.border}` }}
                                         />
                                     </div>
                                     <div className={Style.infoAmigo}>

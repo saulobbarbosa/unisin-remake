@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 
-import Style from "./conquista.module.css";
+import Style from "./conquistas.module.css";
 
 export default function TelaConquistas() {
     const [conquistas, setConquistas] = useState([]);
@@ -9,7 +9,11 @@ export default function TelaConquistas() {
     useEffect(() => {
         const carregarConquistas = async () => {
             try {
-                const response = await axios.get("/dadosJson/conquistas.json");
+                const response = await axios.get("/api/conquistas", {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`
+                    }
+                });
                 setConquistas(response.data);
             } catch (error) {
                 console.error("Erro ao carregar conquistas", error);
@@ -30,21 +34,17 @@ export default function TelaConquistas() {
                 </header>
                 <div className={Style.listaConquistas}>
                     {conquistas.map((conquista) => {
-                        const concluida = conquista.qtdAtual >= conquista.qtdCompleta;
-
+                        const concluida = conquista.conquistado;
                         return (
-                            <div className={Style.cardConquista} key={conquista.id}>
-                                <div className={`${Style.iconeConquista} 
-                                        ${!concluida ? Style.bloqueada : ""}
-                                    `}
-                                >
-                                    <span>{conquista.icone}</span>
+                            <div className={Style.cardConquista} key={conquista.id_conquista}>
+                                <div className={`${Style.iconeConquista} ${!concluida ? Style.bloqueada : ""}`}>
+                                    <span>{conquista?.imagem || "X"}</span>
                                 </div>
-                                <div className={Style.infoConquista}>
-                                    <h3>{conquista.nome}</h3>
+                                <div className={`${Style.infoConquista} ${!concluida ? Style.bloqueada : ""}`}>
+                                    <h3>{conquista.nome_conquista}</h3>
                                     <p>{conquista.descricao}</p>
                                     <p>
-                                        Progresso: {conquista.qtdAtual} / {conquista.qtdCompleta}
+                                        Progresso: {conquista.valor_atual} / {conquista.valor_requisito}
                                     </p>
                                 </div>
                             </div>
