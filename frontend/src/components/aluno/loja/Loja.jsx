@@ -122,7 +122,11 @@ export default function TelaLoja() {
                 moedas: response.data.moedas
             }));
             // Atualiza os itens da loja
-            carregarDadosLoja();
+            await Promise.all([
+                carregarInventario(),
+                carregarDadosLoja()
+            ]);
+            // Atualiza o Header do Aluno
             window.dispatchEvent(new Event("atualizaHeader"));
         } catch (error) {
             console.error("Erro ao Comprar Item: ", error);

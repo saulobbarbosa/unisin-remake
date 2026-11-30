@@ -47,6 +47,23 @@ export default function TelaInventario() {
         }
     }
 
+    const equiparItem = async (idItem) => {
+        try {
+            await axios.post(`/api/loja/equipar/${idItem}`, {}, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem("token")}`
+                }
+            });
+            await Promise.all([
+                carregarDadosUser(),
+                carregarItens()
+            ]);
+            window.dispatchEvent(new Event("atualizaHeader"));
+        } catch (error) {
+            console.error("Erro ao Equipar Item: ", error);
+        }
+    }
+
     const categoriaDados = {
         bordas: "borda",
         backgrounds: "fundo",
@@ -71,12 +88,12 @@ export default function TelaInventario() {
             <div className={Style.divInventarioPreview}>
                 <div className={Style.divPreview}>
                     <div className={Style.preview}
-                        style={{ background: dadosUser?.fundo || "#0f172a" }}
+                        style={{ background: dadosUser?.fundo?.valor || "#0f172a" }}
                     >
-                        <img src={dadosUser?.avatar || "/imgs/avatar-default.webp"} alt="Avatar"
-                            style={{ border: `0.3rem solid ${dadosUser?.borda || "#000"}` }}
+                        <img src={dadosUser?.avatar?.valor || "/imgs/avatar-default.webp"} alt="Avatar"
+                            style={{ border: `0.3rem solid ${dadosUser?.borda?.valor || "#000"}` }}
                         />
-                        <h1>{dadosUser?.titulo}</h1>
+                        <h1>{dadosUser?.titulo?.nome}</h1>
                     </div>
                     <div className={Style.divEquipadosTexto}>
                         <div className={Style.textoEquipado}>
@@ -90,8 +107,8 @@ export default function TelaInventario() {
                         >
                             <p>{dadosUser?.avatar?.nome || "---"}</p>
                             <p>{dadosUser?.borda?.nome || "---"}</p>
-                            <p>{dadosUser?.fundo || "---"}</p>
-                            <p>{dadosUser?.titulo || "---"}</p>
+                            <p>{dadosUser?.fundo?.nome || "---"}</p>
+                            <p>{dadosUser?.titulo?.nome || "---"}</p>
                         </div>
                     </div>
                 </div>
@@ -126,7 +143,7 @@ export default function TelaInventario() {
                                     >
                                         {menuOpcoes === "bordas" && (
                                             <div className={Style.previewAvatar}>
-                                                <img src={dadosUser?.avatar || "/imgs/avatar-default.webp"}
+                                                <img src={dadosUser?.avatar?.valor || "/imgs/avatar-default.webp"}
                                                     alt="Avatar"
                                                     style={{ border: `0.3rem solid ${item.valor}` }}
                                                 />
@@ -156,6 +173,11 @@ export default function TelaInventario() {
                                             ${isEquipado ?
                                                 Style.btnEquipado : Style.btnEquipar
                                             }`}
+                                            onClick={() => {
+                                                if (!isEquipado) {
+                                                    equiparItem(item?.id_item_loja);
+                                                }
+                                            }}
                                         >
                                             {isEquipado ? (
                                                 <i className="fa-solid fa-check"></i>

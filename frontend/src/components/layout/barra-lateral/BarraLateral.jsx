@@ -40,9 +40,9 @@ export default function CompBarraLateral({ barraAberta, setBarraAberta, dadosUse
         `}>
             <div className={Style.containerBarraLateral} ref={barraRef}>
                 <div className={Style.divUsuarioBarra}>
-                    <img src={dadosUser?.avatar || "/imgs/avatar-default.webp"} alt="Avatar"
+                    <img src={dadosUser?.avatar?.valor || "/imgs/avatar-default.webp"} alt="Avatar"
                         className={Style.avatar}
-                        style={{ border: `0.188rem solid ${dadosUser?.borda || "#000"}` }}
+                        style={{ border: `0.188rem solid ${dadosUser?.borda?.valor || "#000"}` }}
                     />
                     <div className={Style.divUsuarioTexto}>
                         <h2>{dadosUser?.nome}</h2>

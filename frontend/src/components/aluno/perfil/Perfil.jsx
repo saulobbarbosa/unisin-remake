@@ -27,17 +27,11 @@ export default function TelaPerfil() {
 
         const carregarDados = async () => {
             try {
-                const rota = proprioUsuario ? 
-                    "/api/usuarios/me" : `/api/alunos/${alunoId}`;
-                const response = await axios.get(rota, {
+                const response = await axios.get(`/api/alunos/${alunoId}`, {
                     headers: {
                         Authorization: `Bearer ${localStorage.getItem("token")}`
                     }
                 });
-                if (!response) {
-                    console.error("Usuário não encontrado para o ID:", alunoId);
-                    return;
-                }
                 setDadosUser(response.data);
             } catch (error) {
                 console.error("Erro ao Carregar dados", error);
@@ -52,7 +46,7 @@ export default function TelaPerfil() {
         <div className={Style.containerPerfil}>
             {/* Banner da Matéria */}
             <div className={Style.banner}
-                style={{ background: dadosUser?.fundo || "#000" }}
+                style={{ background: dadosUser?.fundo || "#00A8FF" }}
             >
                 <div className={Style.informacaoUser}>
                     <img src={dadosUser?.avatar || "/imgs/avatar-default.webp"} alt="Avatar"
