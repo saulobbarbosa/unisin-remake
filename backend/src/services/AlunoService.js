@@ -21,7 +21,11 @@ function formatar(aluno, nivel) {
 }
 
 const incluir = [
-  { model: Usuario, as: 'usuario', attributes: ['id_usuario', 'nome', 'email'] }
+  {
+    model: Usuario,
+    as: 'usuario',
+    attributes: ['id_usuario', 'nome', 'email', 'dt_nasc']
+  }
 ];
 
 async function listar() {
@@ -40,6 +44,7 @@ async function buscarPorId(id_usuario, incluirAparencia = false) {
   const equipada = await aparencia(id_usuario);
   return {
     ...dados,
+    dt_nasc: aluno.usuario.dt_nasc,
     avatar: equipada.avatar ? equipada.avatar.valor : null,
     borda: equipada.borda ? equipada.borda.valor : null,
     titulo: equipada.titulo ? equipada.titulo.valor : null,

@@ -199,6 +199,7 @@ Output:
     "id_usuario": 2,
     "nome": "Maria Souza",
     "email": "maria@exemplo.com",
+    "dt_nasc": "2008-05-10",
     "moedas": 90,
     "vitorias_pvp": 1,
     "nivel": 1,

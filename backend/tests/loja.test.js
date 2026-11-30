@@ -232,6 +232,7 @@ test('consulta de aluno por id inclui aparência equipada', async () => {
   expect(resposta.body).toMatchObject({
     id_usuario: idAluno,
     nome: 'Aluno Loja',
+    dt_nasc: '2008-01-01',
     avatar: '/itens/avatar-verde.png',
     borda: '#FFD700',
     titulo: '/titulos/mestre.png',
