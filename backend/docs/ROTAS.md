@@ -1443,12 +1443,13 @@ Output:
         "tipo_requisito": "atividades_concluidas",
         "valor_atual": 3,
         "valor_requisito": 10,
+        "conquistado": false,
         "ativa": true
     }
 ]
 ```
 
-`valor_atual` é o progresso do aluno autenticado no requisito. Para administrador, `valor_atual` é `null`. Conquistas inativas não aparecem para alunos.
+`valor_atual` é o progresso do aluno autenticado no requisito. `conquistado` é `true` quando o requisito foi atingido ou a conquista já foi desbloqueada. A lista vai da conquista mais recente para a mais antiga. Para administrador, `valor_atual` é `null` e `conquistado` é `false`. Conquistas inativas não aparecem para alunos.
 
 ```text
 /api/conquistas POST:

@@ -156,7 +156,7 @@ test('saldo de moedas nunca fica negativo', async () => {
 });
 
 test('resposta correta conclui, recompensa uma única vez e desbloqueia conquista', async () => {
-  await Conquista.create({
+  const conquista = await Conquista.create({
     nome_conquista: 'Primeira atividade',
     tipo_requisito: 'atividades_concluidas',
     valor_requisito: 1
@@ -179,8 +179,13 @@ test('resposta correta conclui, recompensa uma única vez e desbloqueia conquist
   const conclusoes = await AlunoAtividade.count({ where: { id_usuario: idAluno } });
   expect(conclusoes).toBe(1);
 
-  const conquistas = await AlunoConquista.count({ where: { aluno_id_usuario: idAluno } });
-  expect(conquistas).toBe(1);
+  const conquistas = await AlunoConquista.findOne({
+    where: {
+      aluno_id_usuario: idAluno,
+      conquista_id_conquista: conquista.id_conquista
+    }
+  });
+  expect(conquistas).not.toBeNull();
 
   const repetida = await request(app)
     .post(`/api/atividades/${idAtividade}/responder`)

@@ -62,15 +62,20 @@ async function calcularProgresso(id_aluno, transaction) {
   };
 }
 
-function formatarComProgresso(conquista, valores) {
+function formatarComProgresso(conquista, valores, desbloqueadas) {
+  const valorAtual = valores ? valores[conquista.tipo_requisito] || 0 : null;
+
   return {
     id_conquista: conquista.id_conquista,
     nome_conquista: conquista.nome_conquista,
     descricao: conquista.descricao,
     imagem: conquista.imagem,
     tipo_requisito: conquista.tipo_requisito,
-    valor_atual: valores ? valores[conquista.tipo_requisito] || 0 : null,
+    valor_atual: valorAtual,
     valor_requisito: conquista.valor_requisito,
+    conquistado: valores
+      ? desbloqueadas.has(conquista.id_conquista) || valorAtual >= conquista.valor_requisito
+      : false,
     ativa: Boolean(conquista.ativa)
   };
 }
@@ -79,13 +84,29 @@ async function listar(solicitante) {
   const where = solicitante.tipo === 'administrador' ? {} : { ativa: true };
   const conquistas = await Conquista.findAll({
     where,
-    order: [['id_conquista', 'ASC']]
+    order: [['id_conquista', 'DESC']]
   });
 
-  const valores =
-    solicitante.tipo === 'aluno' ? await calcularProgresso(solicitante.id_usuario) : null;
+  if (solicitante.tipo !== 'aluno') {
+    return conquistas.map((conquista) =>
+      formatarComProgresso(conquista, null, new Set())
+    );
+  }
 
-  return conquistas.map((conquista) => formatarComProgresso(conquista, valores));
+  const [valores, registros] = await Promise.all([
+    calcularProgresso(solicitante.id_usuario),
+    AlunoConquista.findAll({
+      where: { aluno_id_usuario: solicitante.id_usuario },
+      attributes: ['conquista_id_conquista']
+    })
+  ]);
+  const desbloqueadas = new Set(
+    registros.map((registro) => registro.conquista_id_conquista)
+  );
+
+  return conquistas.map((conquista) =>
+    formatarComProgresso(conquista, valores, desbloqueadas)
+  );
 }
 
 async function criar(dados) {

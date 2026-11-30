@@ -76,7 +76,7 @@ test('somente administrador cadastra itens', async () => {
 });
 
 test('compra desconta moedas, registra inventário e desbloqueia conquista', async () => {
-  await Conquista.create({
+  const conquista = await Conquista.create({
     nome_conquista: 'Primeira compra',
     tipo_requisito: 'itens_comprados',
     valor_requisito: 1
@@ -100,8 +100,13 @@ test('compra desconta moedas, registra inventário e desbloqueia conquista', asy
   expect(inventario.body[0].id_item_loja).toBe(idItemAvatar);
   expect(inventario.body[0].equipado).toBe(false);
 
-  const conquistas = await AlunoConquista.count({ where: { aluno_id_usuario: idAluno } });
-  expect(conquistas).toBe(1);
+  const conquistas = await AlunoConquista.findOne({
+    where: {
+      aluno_id_usuario: idAluno,
+      conquista_id_conquista: conquista.id_conquista
+    }
+  });
+  expect(conquistas).not.toBeNull();
 });
 
 test('impede compra duplicada e saldo insuficiente', async () => {

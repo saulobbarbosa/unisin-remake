@@ -80,8 +80,9 @@ test('verificação desbloqueia uma única vez e rota mostra o progresso', async
   await Aluno.update({ vitorias_pvp: 5 }, { where: { id_usuario: idAluno } });
 
   const primeira = await ConquistaService.verificarConquistas(idAluno);
-  expect(primeira).toHaveLength(1);
-  expect(primeira[0].nome_conquista).toBe('Cinco vitórias');
+  expect(primeira.map((item) => item.nome_conquista)).toEqual(
+    expect.arrayContaining(['Primeira vitória', 'Cinco vitórias'])
+  );
 
   const segunda = await ConquistaService.verificarConquistas(idAluno);
   expect(segunda).toHaveLength(0);
@@ -89,11 +90,12 @@ test('verificação desbloqueia uma única vez e rota mostra o progresso', async
   const lista = await request(app)
     .get('/api/conquistas')
     .set('Authorization', `Bearer ${tokenAluno}`);
-  expect(lista.body).toHaveLength(1);
-  expect(lista.body[0]).toMatchObject({
+  const cincoVitorias = lista.body.find((item) => item.id_conquista === idConquista);
+  expect(cincoVitorias).toMatchObject({
     id_conquista: idConquista,
     valor_atual: 5,
     valor_requisito: 5,
+    conquistado: true,
     ativa: true
   });
 });
@@ -102,7 +104,7 @@ test('lista conquistas ativas e oculta inativas', async () => {
   const ativas = await request(app)
     .get('/api/conquistas')
     .set('Authorization', `Bearer ${tokenAluno}`);
-  expect(ativas.body).toHaveLength(1);
+  expect(ativas.body.some((item) => item.id_conquista === idConquista)).toBe(true);
 
   await request(app)
     .patch(`/api/conquistas/${idConquista}/status`)
@@ -112,7 +114,7 @@ test('lista conquistas ativas e oculta inativas', async () => {
   const depois = await request(app)
     .get('/api/conquistas')
     .set('Authorization', `Bearer ${tokenAluno}`);
-  expect(depois.body).toHaveLength(0);
+  expect(depois.body.some((item) => item.id_conquista === idConquista)).toBe(false);
 });
 
 test('requisito de nível usa a média dos módulos do aluno', async () => {
@@ -172,6 +174,7 @@ test('lista mostra progresso de conquista ainda não atingida', async () => {
   const pendente = lista.body.find(
     (item) => item.id_conquista === conquista.body.id_conquista
   );
+  expect(lista.body[0].id_conquista).toBe(conquista.body.id_conquista);
   expect(pendente).toEqual({
     id_conquista: conquista.body.id_conquista,
     nome_conquista: 'Dez vitórias',
@@ -180,6 +183,35 @@ test('lista mostra progresso de conquista ainda não atingida', async () => {
     tipo_requisito: 'vitorias_pvp',
     valor_atual: 5,
     valor_requisito: 10,
+    conquistado: false,
     ativa: true
   });
+});
+
+test('seed contém conquistas iniciais com estado de conclusão', async () => {
+  const lista = await request(app)
+    .get('/api/conquistas')
+    .set('Authorization', `Bearer ${tokenAluno}`);
+
+  const nomes = lista.body.map((item) => item.nome_conquista);
+  expect(nomes).toEqual(
+    expect.arrayContaining([
+      'Primeiros passos',
+      'Estudioso',
+      'Maratonista',
+      'Primeira vitória',
+      'Guerreiro',
+      'Comprador iniciante',
+      'Colecionador',
+      'Nível Fundamental II',
+      'Nível Ensino Médio'
+    ])
+  );
+
+  expect(lista.body.find((item) => item.nome_conquista === 'Primeira vitória').conquistado).toBe(
+    true
+  );
+  expect(lista.body.find((item) => item.nome_conquista === 'Guerreiro').conquistado).toBe(
+    false
+  );
 });
