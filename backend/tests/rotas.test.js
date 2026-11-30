@@ -121,6 +121,7 @@ test('aluno consulta e atualiza o próprio perfil e lista alunos', async () => {
     .send({ nome: 'Aluno Rotas Atualizado' });
   expect(atualizado.status).toBe(200);
   expect(atualizado.body.nome).toBe('Aluno Rotas Atualizado');
+  expect(atualizado.body.dt_nasc).toBe('2008-01-01');
 
   const porId = await request(app)
     .get(`/api/alunos/${aluno.usuario.id_usuario}`)

@@ -35,7 +35,10 @@ async function me(req, res) {
 
 async function buscar(req, res) {
   try {
-    const aluno = await AlunoService.buscarPorId(Number(req.params.id), true);
+    const aluno = await AlunoService.buscarPorId(Number(req.params.id), {
+      aparencia: true,
+      dt_nasc: true
+    });
     return res.json(aluno);
   } catch (erro) {
     return responderErro(res, erro);

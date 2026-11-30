@@ -34,17 +34,17 @@ async function listar() {
   return alunos.map((aluno) => formatar(aluno, niveis.get(aluno.id_usuario) || 0));
 }
 
-async function buscarPorId(id_usuario, incluirAparencia = false) {
+async function buscarPorId(id_usuario, extras = {}) {
   const aluno = await Aluno.findByPk(id_usuario, { include: incluir });
   if (!aluno) throw criarErro('Aluno não encontrado', 404);
 
   const dados = formatar(aluno, await NivelService.nivelMedio(id_usuario));
-  if (!incluirAparencia) return dados;
+  if (extras.dt_nasc) dados.dt_nasc = aluno.usuario.dt_nasc;
+  if (!extras.aparencia) return dados;
 
   const equipada = await aparencia(id_usuario);
   return {
     ...dados,
-    dt_nasc: aluno.usuario.dt_nasc,
     avatar: equipada.avatar ? equipada.avatar.valor : null,
     borda: equipada.borda ? equipada.borda.valor : null,
     titulo: equipada.titulo ? equipada.titulo.valor : null,
@@ -70,7 +70,7 @@ async function atualizarMe(id_usuario, dados) {
     await Usuario.update(alteracoes, { where: { id_usuario } });
   }
 
-  return buscarPorId(id_usuario);
+  return buscarPorId(id_usuario, { dt_nasc: true });
 }
 
 async function escolaDoUsuario(id_usuario) {

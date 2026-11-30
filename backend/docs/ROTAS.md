@@ -176,6 +176,7 @@ Output:
     "id_usuario": 1,
     "nome": "João Silva Santos",
     "email": "joao.santos@exemplo.com",
+    "dt_nasc": "2008-05-10",
     "moedas": 120,
     "vitorias_pvp": 3,
     "nivel": 2
