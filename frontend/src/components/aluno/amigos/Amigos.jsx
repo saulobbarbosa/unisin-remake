@@ -1,25 +1,24 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import Swal from "sweetalert2";
 
 import socket from "../../../services/socket";
 
 import Style from "./amigos.module.css";
 
+import ModalAdicionar from "./modal-adicionar/Adicionar";
+
 export default function TelaAmigos() {
     const navigate = useNavigate();
     const [dadosAmigos, setDadosAmigos] = useState([]);
-    const [solicitacoes, setSolicitacoes] = useState([]);
     const [convitesPvP, setConvitesPvP] = useState([]);
-    const [solicitacoesEnviadas, setSolicitacoesEnviadas] = useState([]);
     const [menuAberto, setMenuAberto] = useState(null);
     const [aba, setAba] = useState("amigos");
     const idUser = localStorage.getItem("id");
 
     // States para Adicionar Amigos
     const [modalAdicionar, setModalAdicionar] = useState(false);
-    const [pesquisa, setPesquisa] = useState("");
-    const [usuariosEncontrados, setUsuariosEncontrados] = useState([]);
 
     // SocketIO
     useEffect(() => {
@@ -86,51 +85,50 @@ export default function TelaAmigos() {
     };
 
     // CRUD padrão
-    const headers = {
-        headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`
-        }
-    }
-
     const carregarDados = async () => {
         try {
-            const response = await axios.get("/api/amigos", headers);
+            const response = await axios.get("/api/amigos", {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem("token")}`
+                }
+            });
             setDadosAmigos(response.data);
         } catch (error) {
             console.error("Erro ao carregar dados", error);
         }
     }
 
-    const buscarUsuarios = async () => {
-        try {
-            const response = await axios.get(
-                `/api/amigos/buscar?nome=${encodeURIComponent(pesquisa)}`,
-                headers
-            );
-            setUsuariosEncontrados(response.data);
-        } catch (error) {
-            console.error("Erro ao Buscar Amigo: ", error);
+    const alertDeletarAmizade = (nome, idAmigo) => {
+        Swal.fire({
+            title: `Desfazer amizade com ${nome}?`,
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: "Sim!",
+            cancelButtonColor: "#d33",
+            confirmButtonColor: "#012663"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                deletarAmizade(idAmigo);
+            }
+        });
+    }
+
+    const deletarAmizade = async (idAmigo) => {
+        try{
+            await axios.delete(`/api/amigos/${idAmigo}`, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem("token")}`
+                }
+            });
+            carregarDados();
+        } catch(error){
+            console.error("Erro ao Desfazer Amizade: ", error);
         }
     }
 
-    const carregarSolicitacoes = async () => {
-        try {
-            const response = await axios.get("/dadosJson/solicitacoes.json");
-            setSolicitacoes(response.data);
-        } catch (error) {
-            console.error("Erro ao carregar solicitações", error);
-        }
-    };
-
     useEffect(() => {
         carregarDados();
-        carregarSolicitacoes();
     }, []);
-
-    const aceitarSolicitacao = (amigo) => {
-        setDadosAmigos(prev => [...prev, amigo]);
-        setSolicitacoes(prev => prev.filter(item => item.id !== amigo.id));
-    };
 
     return (
         <div className={Style.pagina}>
@@ -162,7 +160,7 @@ export default function TelaAmigos() {
                         className={aba === "solicitacoes" ? Style.abaAtiva : ""}
                         onClick={() => setAba("solicitacoes")}
                     >
-                        Solicitações ({solicitacoes.length + convitesPvP.length})
+                        Solicitações ({convitesPvP.length})
                     </button>
                 </div>
                 {/* LISTA */}
@@ -225,6 +223,7 @@ export default function TelaAmigos() {
                                             <button
                                                 className={Style.btnDesfazer}
                                                 onClick={() => {
+                                                    alertDeletarAmizade(amigo?.nome, amigo.id_usuario);
                                                     setMenuAberto(null);
                                                 }}
                                             >
@@ -247,7 +246,7 @@ export default function TelaAmigos() {
                             return (
                                 <div key={`pvp-${index}`} className={Style.cardAmigo}>
                                     <div className={Style.avatarAmigo}>
-                                        <img src={jogador?.avatar || "/imgs/avatar-default.webp"} 
+                                        <img src={jogador?.avatar || "/imgs/avatar-default.webp"}
                                             alt={jogador?.nome || "Jogador"}
                                             style={{ border: `0.2rem solid ${jogador?.borda || "transparent"}` }}
                                         />
@@ -271,81 +270,17 @@ export default function TelaAmigos() {
                                 </div>
                             );
                         })}
-                        {solicitacoes.map(amigo => (
-                            <div key={amigo.id} className={Style.cardAmigo}>
-                                <div className={Style.avatarAmigo}>
-                                    <img src={amigo?.avatar || "/imgs/avatar-default.webp"} alt={amigo.nome}
-                                        style={{ border: `0.2rem solid ${amigo.borda}` }}
-                                    />
-                                </div>
-                                <div className={Style.infoAmigo}>
-                                    <h3>{amigo.nome}</h3>
-                                    <span className={Style.nivelAmigo}>
-                                        Pedido de Amizade
-                                    </span>
-                                </div>
-                                <div className={Style.acoesSolicitacao}>
-                                    <button onClick={() => aceitarSolicitacao(amigo)}>
-                                        Aceitar
-                                    </button>
-                                    <button onClick={() => { }}>
-                                        Recusar
-                                    </button>
-                                </div>
-                            </div>
-                        ))}
-                        {solicitacoes.length === 0 && convitesPvP.length === 0 && (
+                        {convitesPvP.length === 0 && (
                             <p>Nenhuma solicitação pendente.</p>
                         )}
                     </div>
                 )}
                 {modalAdicionar && (
-                    <div className={Style.modal}>
-                        <div className={Style.modalConteudo}>
-                            <h2>Adicionar amigos</h2>
-                            <div className={Style.modalInputPesquisa}>
-                                <input type="text" placeholder="Pesquisar por nome ou e-mail..."
-                                    value={pesquisa} onChange={(e) => setPesquisa(e.target.value)}
-                                />
-                                <button onClick={buscarUsuarios}>
-                                    <i className="fa-solid fa-magnifying-glass"></i>
-                                    Buscar
-                                </button>
-                            </div>
-                            {usuariosEncontrados.map(usuario => (
-                                <div key={usuario.id_usuario} className={Style.cardAmigo}>
-                                    <div className={Style.avatarAmigo}>
-                                        <img src={usuario?.avatar || "/imgs/avatar-default.webp"}
-                                            alt="Avatar do User Encontrado"
-                                            style={{ border: `0.2rem solid ${usuario?.border}` }}
-                                        />
-                                    </div>
-                                    <div className={Style.infoAmigo}>
-                                        <h3>{usuario.nome}</h3>
-                                        <span className={Style.nivelAmigo}>
-                                            <i className="fa-solid fa-star"></i>
-                                            Nv. {usuario?.nivel}
-                                        </span>
-                                    </div>
-                                    <button
-                                        className={Style.btnAdicionarUsuario}
-                                        disabled={solicitacoesEnviadas.some(
-                                            item => item.id_usuario === usuario.id_usuario
-                                        )}
-                                        onClick={() => { }}
-                                    >
-                                        {solicitacoesEnviadas.some(item =>
-                                            item.id_usuario === usuario.id_usuario
-                                        ) ? "Enviada" : "Adicionar"}
-                                    </button>
-                                </div>
-                            ))}
-                            <button className={Style.btnFechar}
-                                onClick={() => setModalAdicionar(false)}>
-                                Fechar
-                            </button>
-                        </div>
-                    </div>
+                    <ModalAdicionar
+                        setModalAdicionar={setModalAdicionar}
+                        dadosAmigos={dadosAmigos}
+                        carregarDados={carregarDados}
+                    />
                 )}
             </main>
         </div>
