@@ -79,17 +79,14 @@ export default function TelaLobby() {
     // Funções para fazer uma contagem regresiva aparecer
     useEffect(() => {
         if (contagem !== 1) return;
-
         const timer = setTimeout(() => {
             setContagem(null);
         }, 1000);
-
         return () => clearTimeout(timer);
     }, [contagem]);
 
     const iniciarBatalha = () => {
         if (!pronto || !oponentePronto || contagem !== null) return;
-
         socket.emit("lobby:iniciar", {
             lobbyId
         });
@@ -99,15 +96,22 @@ export default function TelaLobby() {
     useEffect(() => {
         const carregarDados = async () => {
             try {
-                const response = await axios.get("/dadosJson/usuarios.json");
-                const usuario = response.data.find(u => String(u.id) === String(idUser));
-                const oponente = response.data.find(u => String(u.id) === String(adversarioId));
+                const usuario = await axios.get(`/api/alunos/${idUser}`, {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`
+                    }
+                });
+                const oponente = await axios.get(`/api/alunos/${adversarioId}`, {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem("token")}`
+                    }
+                });
                 if (!usuario || !oponente) {
                     console.error("Usuário não encontrado");
                     return;
                 }
-                setDadosUser(usuario);
-                setDadosOponente(oponente);
+                setDadosUser(usuario.data);
+                setDadosOponente(oponente.data);
             } catch (error) {
                 console.error("Erro ao Carregar dados", error);
             }

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
-import Style from "./Login.module.css";
+import Style from "./login.module.css";
 
 export default function CompLogin({ fechar, setMostrarCadastro }) {
     const navigate = useNavigate();
