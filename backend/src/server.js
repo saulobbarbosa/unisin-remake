@@ -6,7 +6,7 @@ const { configurarSocket } = require('./socket');
 const { sequelize } = require('./models');
 const { migrar } = require('../database/migrate');
 
-const porta = Number(process.env.PORT || 3000);
+const porta = Number(process.env.PORT || 5000);
 
 async function iniciar() {
   await sequelize.authenticate();
