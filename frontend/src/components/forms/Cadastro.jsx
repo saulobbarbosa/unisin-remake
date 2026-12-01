@@ -11,6 +11,19 @@ export default function CompCadastro({ fechar, entrar, tipoUsuario }) {
         senha: ""
     });
 
+    const [dadosCadastroEscola, setDadosCadastroEscola] = useState({
+        nome: "",
+        cep: "",
+        numero: "",
+        endereco: "",
+        cidade: "",
+        estado: "",
+        email: "",
+        senha: "",
+        confirmarSenha: "",
+        telefone: ""
+    });
+
     const capturarValoresAluno = (e) => {
         const { name, value } = e.target;
         setDadosCadastroAluno(prev => ({
@@ -27,6 +40,30 @@ export default function CompCadastro({ fechar, entrar, tipoUsuario }) {
             entrar();
         } catch (error) {
             console.error("Erro ao cadastrar aluno:", error);
+        }
+    }
+
+    const capturarValoresEscola = (e) => {
+        const { name, value } = e.target;
+        setDadosCadastroEscola(prev => ({
+            ...prev,
+            [name]: value
+        }));
+    }
+
+    const cadastrarEscola = async (e) => {
+        e.preventDefault();
+        if (dadosCadastroEscola.senha !== dadosCadastroEscola.confirmarSenha) {
+            console.error("Erro ao cadastrar escola: Senhas não coincidem");
+            return;
+        }
+        const { confirmarSenha, endereco, ...restante } = dadosCadastroEscola;
+        try{
+            const response = await axios.post("/api/escolas" , { ...restante, rua: endereco });
+            console.log("Escola Cadastrada:", response.data);
+            entrar();
+        } catch (error) {
+            console.error("Erro ao cadastrar escola:", error);
         }
     }
 
@@ -87,13 +124,18 @@ export default function CompCadastro({ fechar, entrar, tipoUsuario }) {
                 )}
                 {/* ==============ESCOLA============== */}
                 {tipoUsuario === "escola" && (
-                    <div className={Style.formCadastro}>
+                    <form className={Style.formCadastro}
+                        onSubmit={cadastrarEscola}
+                    >
                         <label>Nome da escola</label>
                         <div className={Style.inputIcon}>
                             <i className="fa-solid fa-school"></i>
                             <input
                                 type="text"
                                 placeholder="Nome da instituição"
+                                name="nome"
+                                required
+                                value={dadosCadastroEscola.nome} onChange={capturarValoresEscola}
                             />
                         </div>
                         <div className={Style.duasColunas}>
@@ -105,6 +147,9 @@ export default function CompCadastro({ fechar, entrar, tipoUsuario }) {
                                     <input
                                         type="text"
                                         placeholder="00000-000"
+                                        name="cep"
+                                        required
+                                        value={dadosCadastroEscola.cep} onChange={capturarValoresEscola}
                                     />
                                 </div>
                             </div>
@@ -115,6 +160,9 @@ export default function CompCadastro({ fechar, entrar, tipoUsuario }) {
                                     <input
                                         type="text"
                                         placeholder="123"
+                                        name="numero"
+                                        required
+                                        value={dadosCadastroEscola.numero} onChange={capturarValoresEscola}
                                     />
                                 </div>
                             </div>
@@ -125,6 +173,9 @@ export default function CompCadastro({ fechar, entrar, tipoUsuario }) {
                             <input
                                 type="text"
                                 placeholder="Rua, avenida..."
+                                name="endereco"
+                                required
+                                value={dadosCadastroEscola.endereco} onChange={capturarValoresEscola}
                             />
                         </div>
                         <div className={Style.duasColunas}>
@@ -136,6 +187,9 @@ export default function CompCadastro({ fechar, entrar, tipoUsuario }) {
                                     <input
                                         type="text"
                                         placeholder="Cidade"
+                                        name="cidade"
+                                        required
+                                        value={dadosCadastroEscola.cidade} onChange={capturarValoresEscola}
                                     />
                                 </div>
                             </div>
@@ -147,6 +201,9 @@ export default function CompCadastro({ fechar, entrar, tipoUsuario }) {
                                         type="text"
                                         placeholder="UF"
                                         maxLength="2"
+                                        name="estado"
+                                        required
+                                        value={dadosCadastroEscola.estado} onChange={capturarValoresEscola}
                                     />
                                 </div>
                             </div>
@@ -157,6 +214,9 @@ export default function CompCadastro({ fechar, entrar, tipoUsuario }) {
                             <input
                                 type="email"
                                 placeholder="escola@exemplo.com"
+                                name="email"
+                                required
+                                value={dadosCadastroEscola.email} onChange={capturarValoresEscola}
                             />
                         </div>
                         <label>Senha</label>
@@ -165,6 +225,9 @@ export default function CompCadastro({ fechar, entrar, tipoUsuario }) {
                             <input
                                 type="password"
                                 placeholder="••••••••"
+                                name="senha"
+                                required
+                                value={dadosCadastroEscola.senha} onChange={capturarValoresEscola}
                             />
                         </div>
                         <label>Confirmar senha</label>
@@ -174,6 +237,9 @@ export default function CompCadastro({ fechar, entrar, tipoUsuario }) {
                             <input
                                 type="password"
                                 placeholder="••••••••"
+                                name="confirmarSenha"
+                                required
+                                value={dadosCadastroEscola.confirmarSenha} onChange={capturarValoresEscola}
                             />
                         </div>
                         <label>Telefone</label>
@@ -183,12 +249,15 @@ export default function CompCadastro({ fechar, entrar, tipoUsuario }) {
                             <input
                                 type="tel"
                                 placeholder="(00) 00000-0000"
+                                name="telefone"
+                                required
+                                value={dadosCadastroEscola.telefone} onChange={capturarValoresEscola}
                             />
                         </div>
-                        <button className={Style.btnCadastrar}>
+                        <button type="submit" className={Style.btnCadastrar}>
                             Cadastrar
                         </button>
-                    </div>
+                    </form>
                 )}
                 {/* Rodapé */}
                 <p className={Style.loginLink}>
