@@ -10,6 +10,7 @@ import Home from "./components/home/Home";
 // Import Telas de Aluno
 import AlunoHome from "./components/aluno/home/HomeAluno";
 import AlunoTrilha from "./components/aluno/trilha/Trilha";
+import AlunoProva from "./components/aluno/prova/Prova";
 import AlunoAtividade from "./components/aluno/atividade/Atividade";
 
 import AlunoAmigos from "./components/aluno/amigos/Amigos";
@@ -42,6 +43,7 @@ export default function App() {
 
                     <Route path="/aluno/home" element={<AlunoHome />} />
                     <Route path="/aluno/:materia" element={<AlunoTrilha />} />
+                    <Route path="/aluno/:materia/prova" element={<AlunoProva />} />
                     <Route path="/aluno/:materia/atividade" element={<AlunoAtividade />} />
 
                     <Route path="/aluno/amigos" element={<AlunoAmigos />} />
