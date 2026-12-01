@@ -11,12 +11,10 @@ afterAll(fecharBanco);
 let tokenAluno;
 let idAluno;
 let tokenProfessor;
+let idModuloAv;
 
-async function criarAtividade(nome) {
-  const resposta = await request(app)
-    .post('/api/atividades')
-    .set('Authorization', `Bearer ${tokenProfessor}`)
-    .send({
+async function criarAtividade(nome, id_modulo_ensino) {
+  const payload = {
       pergunta: `Pergunta ${nome}?`,
       id_nivel_ensino: 1,
       tipo: 'multipla_escolha',
@@ -24,7 +22,12 @@ async function criarAtividade(nome) {
         { resposta: 'Errada', validade: false },
         { resposta: 'Certa', validade: true }
       ]
-    });
+    };
+  if (id_modulo_ensino !== undefined) payload.id_modulo_ensino = id_modulo_ensino;
+  const resposta = await request(app)
+    .post('/api/atividades')
+    .set('Authorization', `Bearer ${tokenProfessor}`)
+    .send(payload);
   return resposta.body.id_atividade;
 }
 
@@ -87,6 +90,15 @@ beforeAll(async () => {
   await criarAtividade('A');
   await criarAtividade('B');
   await criarAtividade('C');
+
+  const modulo = await request(app)
+    .post('/api/modulos')
+    .set('Authorization', `Bearer ${tokenProfessor}`)
+    .send({ nome: 'Frações Av' });
+  idModuloAv = modulo.body.id_modulo_ensino;
+  await criarAtividade('Av1', idModuloAv);
+  await criarAtividade('Av2', idModuloAv);
+  await criarAtividade('Av3', idModuloAv);
 });
 
 test('finalizar sem iniciar retorna erro', async () => {
@@ -163,4 +175,19 @@ test('0% de acertos define o nível mais baixo', async () => {
 
   expect(resposta.body.percentual).toBe(0);
   expect(resposta.body.nivel.nome).toBe('Fundamental I');
+});
+
+test('iniciar com id_modulo_ensino sorteia só daquele modulo', async () => {
+  const inicio = await request(app).post('/api/avaliacoes/iniciar')
+    .set('Authorization', `Bearer ${tokenAluno}`)
+    .send({ id_modulo_ensino: idModuloAv });
+  expect(inicio.status).toBe(200);
+  expect(inicio.body.questoes.length).toBeGreaterThan(0);
+  expect(inicio.body.questoes.every((q) => q.id_modulo_ensino === idModuloAv)).toBe(true);
+  expect(inicio.body.questoes[0].alternativas[0].validade).toBeUndefined();
+});
+test('iniciar com modulo inexistente retorna 404', async () => {
+  const r = await request(app).post('/api/avaliacoes/iniciar')
+    .set('Authorization', `Bearer ${tokenAluno}`).send({ id_modulo_ensino: 999999 });
+  expect(r.status).toBe(404);
 });

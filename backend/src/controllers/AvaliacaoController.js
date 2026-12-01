@@ -3,7 +3,7 @@ const { responderErro } = require('../utils/erro');
 
 async function iniciar(req, res) {
   try {
-    const avaliacao = await AvaliacaoService.iniciar(req.usuario.id_usuario);
+    const avaliacao = await AvaliacaoService.iniciar(req.usuario.id_usuario, req.body?.id_modulo_ensino ?? null);
     return res.json(avaliacao);
   } catch (erro) {
     return responderErro(res, erro);

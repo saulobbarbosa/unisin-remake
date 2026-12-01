@@ -424,8 +424,13 @@ async function concluidas(id_aluno) {
   }));
 }
 
-async function sortearAtivas(quantidade) {  const ativas = await Atividade.findAll({
-    where: { ativo: true },
+async function sortearAtivas(quantidade, id_modulo_ensino = null) {
+  const where = { ativo: true };
+  if (id_modulo_ensino !== null && id_modulo_ensino !== undefined) {
+    where.id_modulo_ensino = Number(id_modulo_ensino);
+  }
+  const ativas = await Atividade.findAll({
+    where,
     attributes: ['id_atividade']
   });
 

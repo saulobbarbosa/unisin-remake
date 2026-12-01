@@ -2,7 +2,8 @@ const {
   sequelize,
   Aluno,
   Resposta,
-  NivelEnsino
+  NivelEnsino,
+  ModuloEnsino
 } = require('../models');
 const AtividadeService = require('./AtividadeService');
 const ConquistaService = require('./ConquistaService');
@@ -11,19 +12,23 @@ const { criarErro } = require('../utils/erro');
 
 const avaliacoesEmAndamento = new Map();
 
-async function iniciar(id_aluno) {
+async function iniciar(id_aluno, id_modulo_ensino = null) {
   const aluno = await Aluno.findByPk(id_aluno);
   if (!aluno) throw criarErro('Aluno não encontrado', 404);
+  if (id_modulo_ensino !== null && id_modulo_ensino !== undefined) {
+    const modulo = await ModuloEnsino.findByPk(id_modulo_ensino);
+    if (!modulo) throw criarErro('Modulo não encontrado', 404);
+  }
 
   const atividades = await AtividadeService.sortearAtivas(
-    config.avaliacao.quantidadeQuestoes
-  );
+    config.avaliacao.quantidadeQuestoes, id_modulo_ensino);
 
   if (atividades.length === 0) {
     throw criarErro('Nenhuma atividade disponível para avaliação', 400);
   }
 
   avaliacoesEmAndamento.set(id_aluno, {
+    id_modulo_ensino: id_modulo_ensino == null ? null : Number(id_modulo_ensino),
     questoes: atividades.map((atividade) => atividade.id_atividade),
     iniciadaEm: new Date()
   });
