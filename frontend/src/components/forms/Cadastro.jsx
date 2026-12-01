@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import axios from "axios";
 
-import Style from "../forms/cadastro.module.css";
+import Style from "../forms/Cadastro.module.css";
 
 export default function CompCadastro({ fechar, entrar, tipoUsuario }) {
     const [dadosCadastroAluno, setDadosCadastroAluno] = useState({
