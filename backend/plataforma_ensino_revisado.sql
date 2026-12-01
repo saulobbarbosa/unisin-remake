@@ -17,9 +17,10 @@ USE plataforma_ensino;
 CREATE TABLE usuario (
     id_usuario INT UNSIGNED NOT NULL AUTO_INCREMENT,
     nome VARCHAR(100) NOT NULL,
-    dt_nasc DATE NOT NULL,
+    dt_nasc DATE NULL,
     email VARCHAR(150) NOT NULL,
     senha VARCHAR(255) NOT NULL COMMENT 'Armazenar somente hash seguro da senha',
+    telefone VARCHAR(20) NULL,
     PRIMARY KEY (id_usuario),
     UNIQUE KEY uk_usuario_email (email)
 ) ENGINE=InnoDB;
@@ -91,6 +92,20 @@ CREATE TABLE professor (
 ) ENGINE=InnoDB;
 
 -- ============================================================
+-- MÓDULOS E PROGRESSO DO ALUNO
+-- ============================================================
+
+CREATE TABLE modulo_ensino (
+    id_modulo_ensino INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    nome VARCHAR(100) NOT NULL,
+    icone VARCHAR(100) NULL,
+    background VARCHAR(100) NULL,
+    gradient VARCHAR(100) NULL,
+    PRIMARY KEY (id_modulo_ensino),
+    UNIQUE KEY uk_modulo_nome (nome)
+) ENGINE=InnoDB;
+
+-- ============================================================
 -- ATIVIDADES E ALTERNATIVAS
 -- ============================================================
 
@@ -98,7 +113,7 @@ CREATE TABLE atividade (
     id_atividade INT UNSIGNED NOT NULL AUTO_INCREMENT,
     id_nivel_ensino INT UNSIGNED NOT NULL,
     id_professor INT UNSIGNED NOT NULL,
-    nome_atividade VARCHAR(120) NOT NULL,
+    id_modulo_ensino INT UNSIGNED NULL,
     tipo ENUM('multipla_escolha', 'verdadeiro_falso') NOT NULL
         DEFAULT 'multipla_escolha',
     pergunta TEXT NOT NULL,
@@ -107,6 +122,7 @@ CREATE TABLE atividade (
     PRIMARY KEY (id_atividade),
     KEY idx_atividade_nivel (id_nivel_ensino),
     KEY idx_atividade_professor (id_professor),
+    KEY idx_atividade_modulo (id_modulo_ensino),
     CONSTRAINT fk_atividade_nivel
         FOREIGN KEY (id_nivel_ensino)
         REFERENCES nivel_ensino (id_nivel_ensino)
@@ -114,6 +130,10 @@ CREATE TABLE atividade (
     CONSTRAINT fk_atividade_professor
         FOREIGN KEY (id_professor)
         REFERENCES professor (id_usuario)
+        ON DELETE RESTRICT,
+    CONSTRAINT fk_atividade_modulo
+        FOREIGN KEY (id_modulo_ensino)
+        REFERENCES modulo_ensino (id_modulo_ensino)
         ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
@@ -174,17 +194,6 @@ CREATE TABLE aluno_has_atividade (
         FOREIGN KEY (id_usuario)
         REFERENCES aluno (id_usuario)
         ON DELETE CASCADE
-) ENGINE=InnoDB;
-
--- ============================================================
--- MÓDULOS E PROGRESSO DO ALUNO
--- ============================================================
-
-CREATE TABLE modulo_ensino (
-    id_modulo_ensino INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    nome VARCHAR(100) NOT NULL,
-    PRIMARY KEY (id_modulo_ensino),
-    UNIQUE KEY uk_modulo_nome (nome)
 ) ENGINE=InnoDB;
 
 -- Mantém a associação do aluno com o módulo e o nível.

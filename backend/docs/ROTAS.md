@@ -122,7 +122,8 @@ INPUT:
     "nome": "João Silva",
     "dt_nasc": "2008-05-10",
     "email": "joao@exemplo.com",
-    "senha": "senha123"
+    "senha": "senha123",
+    "telefone": "(11) 96666-0000"
 }
 
 Output:
@@ -131,6 +132,7 @@ Output:
     "id_usuario": 1,
     "nome": "João Silva",
     "dt_nasc": "2008-05-10",
+    "telefone": "(11) 96666-0000",
     "email": "joao@exemplo.com",
     "tipo": "aluno"
 }
@@ -259,9 +261,9 @@ INPUT:
 
 {
     "nome": "Escola Estadual Central",
-    "dt_nasc": "2000-01-01",
     "email": "contato@escolacentral.com",
     "senha": "senha123",
+    "telefone": "(11) 99999-0000",
     "cep": "01001-000",
     "rua": "Praça da Sé",
     "estado": "SP",
@@ -274,7 +276,8 @@ Output:
 {
     "id_usuario": 10,
     "nome": "Escola Estadual Central",
-    "dt_nasc": "2000-01-01",
+    "dt_nasc": null,
+    "telefone": "(11) 99999-0000",
     "email": "contato@escolacentral.com",
     "tipo": "escola",
     "id_escola": 4
@@ -290,9 +293,9 @@ INPUT:
 
 {
     "nome": "Carlos Pereira",
-    "dt_nasc": "1985-03-20",
     "email": "carlos.pereira@exemplo.com",
-    "senha": "senha123"
+    "senha": "senha123",
+    "telefone": "(11) 98888-0000"
 }
 
 Output:
@@ -300,7 +303,8 @@ Output:
 {
     "id_usuario": 11,
     "nome": "Carlos Pereira",
-    "dt_nasc": "1985-03-20",
+    "dt_nasc": null,
+    "telefone": "(11) 98888-0000",
     "email": "carlos.pereira@exemplo.com",
     "tipo": "professor",
     "id_escola": 4
@@ -327,7 +331,8 @@ Output:
         "id_usuario": 11,
         "nome": "Carlos Pereira",
         "email": "carlos.pereira@exemplo.com",
-        "dt_nasc": "1985-03-20",
+        "dt_nasc": null,
+        "telefone": "(11) 98888-0000",
         "id_escola": 4,
         "escola": {
             "id_escola": 4,
@@ -354,7 +359,8 @@ Output:
     "id_usuario": 11,
     "nome": "Carlos Pereira",
     "email": "carlos.pereira@exemplo.com",
-    "dt_nasc": "1985-03-20",
+    "dt_nasc": null,
+    "telefone": "(11) 98888-0000",
     "id_escola": 4,
     "escola": {
         "id_escola": 4,
@@ -374,7 +380,8 @@ INPUT:
     "id": 11,
     "nome": "Carlos Pereira Lima",
     "email": "carlos.lima@exemplo.com",
-    "dt_nasc": "1985-03-20"
+    "telefone": "(11) 97777-0000",
+    "senha": "novaSenha123"
 }
 
 Output:
@@ -383,13 +390,76 @@ Output:
     "id_usuario": 11,
     "nome": "Carlos Pereira Lima",
     "email": "carlos.lima@exemplo.com",
-    "dt_nasc": "1985-03-20",
+    "dt_nasc": null,
+    "telefone": "(11) 97777-0000",
     "id_escola": 4,
     "escola": {
         "id_escola": 4,
         "nome": "Escola Estadual Central"
     }
 }
+```
+
+`GET /api/professores` filtra pela escola do solicitante quando o token é de `escola`; outros tipos veem todos os professores.
+
+```text
+/api/professores/:id DELETE:
+
+Permissão: o próprio professor, a escola do professor ou administrador
+
+INPUT:
+
+{
+    "id": 11
+}
+
+Output:
+
+{
+    "id_usuario": 11,
+    "nome": "Carlos Pereira Lima",
+    "email": "carlos.lima@exemplo.com",
+    "dt_nasc": null,
+    "telefone": "(11) 97777-0000",
+    "id_escola": 4,
+    "escola": {
+        "id_escola": 4,
+        "nome": "Escola Estadual Central"
+    }
+}
+```
+
+Professor com atividades retorna `409 "Professor possui atividades"`.
+
+---
+
+## Níveis
+
+```text
+/api/niveis GET:
+
+Permissão: usuário autenticado
+
+INPUT:
+
+{}
+
+Output:
+
+[
+    {
+        "id_nivel_ensino": 1,
+        "nome": "Fundamental I"
+    },
+    {
+        "id_nivel_ensino": 2,
+        "nome": "Fundamental II"
+    },
+    {
+        "id_nivel_ensino": 3,
+        "nome": "Ensino Médio"
+    }
+]
 ```
 
 ---
@@ -404,9 +474,9 @@ Permissão: professor
 INPUT:
 
 {
-    "nome_atividade": "Matemática básica",
     "pergunta": "Quanto é 2 + 2?",
     "id_nivel_ensino": 1,
+    "id_modulo_ensino": 1,
     "tipo": "multipla_escolha",
     "alternativas": [
         {
@@ -430,7 +500,6 @@ Output:
 
 {
     "id_atividade": 1,
-    "nome_atividade": "Matemática básica",
     "pergunta": "Quanto é 2 + 2?",
     "tipo": "multipla_escolha",
     "ativo": true,
@@ -440,6 +509,15 @@ Output:
         "id_nivel_ensino": 1,
         "nome": "Fundamental I"
     },
+    "id_modulo_ensino": 1,
+    "modulo": {
+        "id_modulo_ensino": 1,
+        "nome": "Matemática",
+        "icone": "calculator",
+        "background": "#006bed",
+        "gradient": "linear-gradient(135deg, #006bed, #60a5fa)"
+    },
+    "total_respostas": 0,
     "id_professor": 11,
     "professor": {
         "id_usuario": 11,
@@ -483,7 +561,6 @@ Output:
 [
     {
         "id_atividade": 1,
-        "nome_atividade": "Matemática básica",
         "pergunta": "Quanto é 2 + 2?",
         "tipo": "multipla_escolha",
         "ativo": true,
@@ -493,6 +570,15 @@ Output:
             "id_nivel_ensino": 1,
             "nome": "Fundamental I"
         },
+        "id_modulo_ensino": 1,
+        "modulo": {
+            "id_modulo_ensino": 1,
+            "nome": "Matemática",
+            "icone": "calculator",
+            "background": "#006bed",
+            "gradient": "linear-gradient(135deg, #006bed, #60a5fa)"
+        },
+        "total_respostas": 3,
         "id_professor": 11,
         "professor": {
             "id_usuario": 11,
@@ -521,7 +607,7 @@ Output:
 ]
 ```
 
-Para filtrar, use a URL com query string, por exemplo `/api/atividades?id_nivel_ensino=1&id_professor=11&ativo=true`. Para alunos, apenas atividades ativas são retornadas e o campo `validade` não é enviado.
+Para filtrar, use a URL com query string, por exemplo `/api/atividades?id_nivel_ensino=1&id_modulo_ensino=1&id_professor=11&ativo=true`. Para alunos, apenas atividades ativas são retornadas e o campo `validade` não é enviado. `total_respostas` conta as conclusões registradas da atividade.
 
 ```text
 /api/atividades/concluidas GET:
@@ -537,7 +623,6 @@ Output:
 [
     {
         "id_atividade": 1,
-        "nome_atividade": "Matemática básica",
         "pergunta": "Quanto é 2 + 2?",
         "nivel_ensino": {
             "id_nivel_ensino": 1,
@@ -563,7 +648,6 @@ Output:
 
 {
     "id_atividade": 1,
-    "nome_atividade": "Matemática básica",
     "pergunta": "Quanto é 2 + 2?",
     "tipo": "multipla_escolha",
     "ativo": true,
@@ -573,6 +657,15 @@ Output:
         "id_nivel_ensino": 1,
         "nome": "Fundamental I"
     },
+    "id_modulo_ensino": 1,
+    "modulo": {
+        "id_modulo_ensino": 1,
+        "nome": "Matemática",
+        "icone": "calculator",
+        "background": "#006bed",
+        "gradient": "linear-gradient(135deg, #006bed, #60a5fa)"
+    },
+    "total_respostas": 3,
     "id_professor": 11,
     "professor": {
         "id_usuario": 11,
@@ -603,9 +696,9 @@ INPUT:
 
 {
     "id": 1,
-    "nome_atividade": "Matemática básica revisada",
     "pergunta": "Quanto é 2 + 2?",
     "id_nivel_ensino": 1,
+    "id_modulo_ensino": 1,
     "tipo": "multipla_escolha",
     "alternativas": [
         {
@@ -624,7 +717,6 @@ Output:
 
 {
     "id_atividade": 1,
-    "nome_atividade": "Matemática básica revisada",
     "pergunta": "Quanto é 2 + 2?",
     "tipo": "multipla_escolha",
     "ativo": true,
@@ -634,6 +726,15 @@ Output:
         "id_nivel_ensino": 1,
         "nome": "Fundamental I"
     },
+    "id_modulo_ensino": 1,
+    "modulo": {
+        "id_modulo_ensino": 1,
+        "nome": "Matemática",
+        "icone": "calculator",
+        "background": "#006bed",
+        "gradient": "linear-gradient(135deg, #006bed, #60a5fa)"
+    },
+    "total_respostas": 3,
     "id_professor": 11,
     "professor": {
         "id_usuario": 11,
@@ -673,7 +774,6 @@ Output:
 
 {
     "id_atividade": 1,
-    "nome_atividade": "Matemática básica revisada",
     "pergunta": "Quanto é 2 + 2?",
     "tipo": "multipla_escolha",
     "ativo": false,
@@ -683,6 +783,15 @@ Output:
         "id_nivel_ensino": 1,
         "nome": "Fundamental I"
     },
+    "id_modulo_ensino": 1,
+    "modulo": {
+        "id_modulo_ensino": 1,
+        "nome": "Matemática",
+        "icone": "calculator",
+        "background": "#006bed",
+        "gradient": "linear-gradient(135deg, #006bed, #60a5fa)"
+    },
+    "total_respostas": 3,
     "id_professor": 11,
     "professor": {
         "id_usuario": 11,
@@ -705,6 +814,27 @@ Output:
     "conteudos": []
 }
 ```
+
+```text
+/api/atividades/:id DELETE:
+
+Permissão: professor dono da atividade
+
+INPUT:
+
+{
+    "id": 1
+}
+
+Output:
+
+{
+    "removida": true,
+    "id_atividade": 1
+}
+```
+
+Atividade com conclusões de alunos retorna `409 "Atividade possui respostas e não pode ser removida"`.
 
 ```text
 /api/atividades/:id/responder POST:
@@ -754,7 +884,6 @@ Output:
     "questoes": [
         {
             "id_atividade": 1,
-            "nome_atividade": "Matemática básica",
             "pergunta": "Quanto é 2 + 2?",
             "tipo": "multipla_escolha",
             "ativo": true,
@@ -764,6 +893,15 @@ Output:
                 "id_nivel_ensino": 1,
                 "nome": "Fundamental I"
             },
+            "id_modulo_ensino": 1,
+            "modulo": {
+                "id_modulo_ensino": 1,
+                "nome": "Matemática",
+                "icone": "calculator",
+                "background": "#006bed",
+                "gradient": "linear-gradient(135deg, #006bed, #60a5fa)"
+            },
+            "total_respostas": 0,
             "id_professor": 11,
             "professor": {
                 "id_usuario": 11,
@@ -971,7 +1109,6 @@ Output:
     "total": 5,
     "questaoAtual": {
         "id_atividade": 1,
-        "nome_atividade": "Matemática básica",
         "pergunta": "Quanto é 2 + 2?",
         "tipo": "multipla_escolha",
         "ativo": true,
@@ -981,6 +1118,15 @@ Output:
             "id_nivel_ensino": 1,
             "nome": "Fundamental I"
         },
+        "id_modulo_ensino": 1,
+        "modulo": {
+            "id_modulo_ensino": 1,
+            "nome": "Matemática",
+            "icone": "calculator",
+            "background": "#006bed",
+            "gradient": "linear-gradient(135deg, #006bed, #60a5fa)"
+        },
+        "total_respostas": 0,
         "id_professor": 11,
         "professor": {
             "id_usuario": 11,
@@ -1052,7 +1198,6 @@ Output:
     "total": 5,
     "questaoAtual": {
         "id_atividade": 2,
-        "nome_atividade": "Ciências",
         "pergunta": "A água ferve a 100 °C ao nível do mar?",
         "tipo": "verdadeiro_falso",
         "ativo": true,
@@ -1062,6 +1207,15 @@ Output:
             "id_nivel_ensino": 1,
             "nome": "Fundamental I"
         },
+        "id_modulo_ensino": 1,
+        "modulo": {
+            "id_modulo_ensino": 1,
+            "nome": "Matemática",
+            "icone": "calculator",
+            "background": "#006bed",
+            "gradient": "linear-gradient(135deg, #006bed, #60a5fa)"
+        },
+        "total_respostas": 0,
         "id_professor": 11,
         "professor": {
             "id_usuario": 11,
@@ -1551,7 +1705,10 @@ Output:
 [
     {
         "id_modulo_ensino": 1,
-        "nome": "Frações",
+        "nome": "Matemática",
+        "icone": "calculator",
+        "background": "#006bed",
+        "gradient": "linear-gradient(135deg, #006bed, #60a5fa)",
         "niveis": [
             {
                 "id_nivel_ensino": 1,
@@ -1577,7 +1734,10 @@ Output:
 [
     {
         "id_modulo_ensino": 1,
-        "nome": "Frações",
+        "nome": "Matemática",
+        "icone": "calculator",
+        "background": "#006bed",
+        "gradient": "linear-gradient(135deg, #006bed, #60a5fa)",
         "id_nivel_ensino": 1,
         "nivel_ensino": {
             "id_nivel_ensino": 1,
@@ -1604,7 +1764,10 @@ Output:
 
 {
     "id_modulo_ensino": 1,
-    "nome": "Frações",
+    "nome": "Matemática",
+    "icone": "calculator",
+    "background": "#006bed",
+    "gradient": "linear-gradient(135deg, #006bed, #60a5fa)",
     "niveis": [
         {
             "id_nivel_ensino": 1,
@@ -1636,14 +1799,20 @@ Permissão: administrador ou professor
 INPUT:
 
 {
-    "nome": "Frações"
+    "nome": "Matemática",
+    "icone": "calculator",
+    "background": "#006bed",
+    "gradient": "linear-gradient(135deg, #006bed, #60a5fa)"
 }
 
 Output:
 
 {
     "id_modulo_ensino": 1,
-    "nome": "Frações"
+    "nome": "Matemática",
+    "icone": "calculator",
+    "background": "#006bed",
+    "gradient": "linear-gradient(135deg, #006bed, #60a5fa)"
 }
 ```
 
@@ -1656,14 +1825,20 @@ INPUT:
 
 {
     "id": 1,
-    "nome": "Frações e Decimais"
+    "nome": "Matemática e Lógica",
+    "icone": "calculator",
+    "background": "#006bed",
+    "gradient": "linear-gradient(135deg, #006bed, #60a5fa)"
 }
 
 Output:
 
 {
     "id_modulo_ensino": 1,
-    "nome": "Frações e Decimais"
+    "nome": "Matemática e Lógica",
+    "icone": "calculator",
+    "background": "#006bed",
+    "gradient": "linear-gradient(135deg, #006bed, #60a5fa)"
 }
 ```
 
@@ -1713,7 +1888,7 @@ Output:
 
 {
     "id_modulo_ensino": 1,
-    "nome": "Frações e Decimais",
+    "nome": "Matemática e Lógica",
     "id_nivel_ensino": 1,
     "nivel_ensino": {
         "id_nivel_ensino": 1,
@@ -1851,7 +2026,6 @@ Output:
         "entidade_id": "1",
         "detalhes": {
             "id_atividade": 1,
-            "nome_atividade": "Matemática básica",
             "tipo": "multipla_escolha",
             "id_nivel_ensino": 1
         },
@@ -2011,7 +2185,6 @@ pvp:partida_iniciada:
     "total": 5,
     "questaoAtual": {
         "id_atividade": 1,
-        "nome_atividade": "Matemática básica",
         "pergunta": "Quanto é 2 + 2?",
         "tipo": "multipla_escolha",
         "ativo": true,
@@ -2021,6 +2194,15 @@ pvp:partida_iniciada:
             "id_nivel_ensino": 1,
             "nome": "Fundamental I"
         },
+        "id_modulo_ensino": 1,
+        "modulo": {
+            "id_modulo_ensino": 1,
+            "nome": "Matemática",
+            "icone": "calculator",
+            "background": "#006bed",
+            "gradient": "linear-gradient(135deg, #006bed, #60a5fa)"
+        },
+        "total_respostas": 0,
         "id_professor": 11,
         "professor": {
             "id_usuario": 11,
@@ -2076,7 +2258,6 @@ pvp:pergunta:
     "total": 5,
     "questaoAtual": {
         "id_atividade": 2,
-        "nome_atividade": "Ciências",
         "pergunta": "A água ferve a 100 °C ao nível do mar?",
         "tipo": "verdadeiro_falso",
         "ativo": true,
@@ -2086,6 +2267,15 @@ pvp:pergunta:
             "id_nivel_ensino": 1,
             "nome": "Fundamental I"
         },
+        "id_modulo_ensino": 1,
+        "modulo": {
+            "id_modulo_ensino": 1,
+            "nome": "Matemática",
+            "icone": "calculator",
+            "background": "#006bed",
+            "gradient": "linear-gradient(135deg, #006bed, #60a5fa)"
+        },
+        "total_respostas": 0,
         "id_professor": 11,
         "professor": {
             "id_usuario": 11,
