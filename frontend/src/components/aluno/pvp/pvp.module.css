@@ -1,0 +1,259 @@
+/* Estilos para Mostrar Vencedor */
+.overlayVencedor {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    color: white;
+}
+
+.overlayVencedor>h1 {
+    font-size: 8rem;
+    margin: 0;
+    animation: aparecer 1s ease;
+}
+
+.overlayVencedor>h2 {
+    font-size: 3rem;
+    margin: 0;
+}
+
+.overlayVencedor>p {
+    font-size: 1.5rem;
+}
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: scale(2);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Container Principal */
+.containerPvp {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    width: 60rem;
+    margin-top: 2rem;
+}
+
+/* Titulo do Pvp */
+.tituloPvp {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 0.5rem;
+}
+
+.tituloPvp>i {
+    font-size: 2rem;
+    color: #006bed;
+}
+
+.tituloPvp>h1 {
+    font-size: 2.25rem;
+}
+
+/* Estilos para mostrar a Pontuação do Pvp */
+.divPontuacao {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    border: 0.1rem solid #006bed46;
+    border-radius: 1rem;
+}
+
+.divPlayer {
+    width: 40%;
+}
+
+.player {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.player>img {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 100%;
+}
+
+.textoPlayer {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.textoPlayer>h1 {
+    font-size: 1rem;
+}
+
+.textoPlayer>p {
+    font-size: 0.875rem;
+    color: #54657a;
+}
+
+.barraProgresso {
+    width: 100%;
+    height: 0.5rem;
+    border-radius: 5rem;
+    margin-top: 0.6rem;
+    background-color: #e0e0e0;
+}
+
+.progressoAtual {
+    height: 100%;
+    border-radius: inherit;
+    transition: width 0.3s ease;
+}
+
+.versus {
+    color: #ee0f1f;
+}
+
+/* Pequeno estilo para mostrar quantas perguntas são */
+.qtdPerguntas {
+    align-self: flex-start;
+    font-size: 1.125rem;
+}
+
+/* Container Responder */
+.containerResponder {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-inline: 1rem;
+    box-shadow: 0 8px 25px #006bed2e;
+    border-radius: 1rem;
+}
+
+.containerResponder>h1 {
+    font-size: 1.5rem;
+}
+
+/* Estilo para as 4 opções de respostas */
+.divRespostas {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.resposta {
+    display: flex;
+    align-items: center;
+    gap: 1.125rem;
+    border: 0.2rem solid #dde6ee;
+    border-radius: 1.5rem;
+    padding: 1.25rem 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.resposta:hover {
+    border-color: #0099fa;
+}
+
+.resposta>p {
+    width: 2rem;
+    height: 2rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 100%;
+    color: #8b8b8b;
+    font-size: 1rem;
+    font-weight: bold;
+}
+
+.resposta>h1 {
+    max-width: 35rem;
+    font-size: 1rem;
+    white-space: normal;
+    overflow-wrap: break-word;
+}
+
+/* Estilos para quando clica em uma opção resposta */
+.respostaAtiva {
+    border-color: #006bed !important;
+}
+
+.respostaAtiva>p {
+    color: #fff !important;
+    background: linear-gradient(135deg, #006bed, #0099fa);
+}
+
+/* Estilo para Botão de Confirmar Resposta */
+.btnConfirmar {
+    width: 11.25rem;
+    height: 2.75rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 1rem;
+    border: none;
+    border-radius: 1.125rem;
+    font-weight: bold;
+    font-size: 0.875rem;
+    color: #fff;
+    background: linear-gradient(135deg, #006bed, #0099fa);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btnConfirmar:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.btnConfirmar:not(:disabled):hover {
+    transform: scale(1.02);
+}
+
+/* Feedback de resposta correta */
+.respostaCorreta {
+    border-color: #00bc7d !important;
+}
+
+.respostaCorreta>h1 {
+    color: #00bc7d !important;
+}
+
+.respostaCorreta>p {
+    color: #fff !important;
+    background: #00bc7d !important;
+}
+
+/* Feedback de resposta errada */
+.respostaErrada {
+    border-color: #ee0f1f !important;
+}
+
+.respostaErrada>h1 {
+    color: #ee0f1f !important;
+}
+
+.respostaErrada>p {
+    color: #fff !important;
+    background: #ee0f1f !important;
+}
+
+/* Opacidade das alternativas não selecionadas */
+.respostaOpaca {
+    opacity: 0.4;
+}

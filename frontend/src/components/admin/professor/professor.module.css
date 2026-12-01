@@ -1,0 +1,328 @@
+/* Container Principal */
+.containerProfessor {
+    display: flex;
+    flex-direction: column;
+    margin-top: 2rem;
+    width: 66rem;
+}
+
+/* Parte do 1° bloco da tela */
+.divTitulo {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+}
+
+.divIconAtividade {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.divIconAtividade>i {
+    color: #006bed;
+    font-size: 2rem;
+    margin-bottom: 0.3rem;
+}
+
+.divIconAtividade>h1 {
+    font-size: 2.25rem;
+}
+
+.paragrafoTitulo {
+    font-size: 1rem;
+    color: #54657a;
+}
+
+.btnCadastrar {
+    width: 13rem;
+    height: 2.75rem;
+    font-size: 1rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 1rem;
+    color: #fff;
+    background: linear-gradient(135deg, #006bed, #0099fa);
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.btnCadastrar:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0.4rem 1rem rgba(0, 107, 237, 0.25);
+}
+
+/* Lista de atividades */
+.listaAtividades {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    padding-bottom: 2rem;
+}
+
+.cardAtividade {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 20rem;
+    min-width: 12rem;
+    border-radius: 1.75rem;
+    cursor: pointer;
+    box-shadow: 0 0.8rem 1.8rem #0077ff1f;
+    transition: transform 0.25s ease;
+}
+
+.cardAtividade:hover {
+    transform: scale(1.03);
+}
+
+.infoAtividade {
+    background: linear-gradient(135deg, #006bed, #0099fa);
+    border-radius: 1.75rem 1.75rem 0rem 0rem;
+    padding: 1rem;
+    color: #fff;
+}
+
+.infoAtividade>h1 {
+    font-size: 1.25rem;
+
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+
+.infoAtividade>p {
+    font-size: 1rem;
+    opacity: 0.6;
+}
+
+.mostrarOpcoes {
+    margin-inline: 0.6rem;
+}
+
+.mostrarOpcoes>span {
+    font-size: 1rem;
+}
+
+.opcoes {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.875rem;
+    opacity: 0.6;
+}
+
+.opcoes>p {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Botões */
+.acoesAtividade {
+    width: 100%;
+    display: flex;
+    justify-content: space-evenly;
+    margin-bottom: 0.3rem;
+    gap: 0.5rem;
+}
+
+.btnEditar,
+.btnRemover {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border: none;
+    border-radius: 2rem;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btnEditar {
+    background: #e8f2ff;
+    color: #153653;
+}
+
+.btnEditar:hover {
+    background: #d3e6ff;
+}
+
+.btnRemover {
+    background: #ffe8eb;
+    color: #e00022;
+}
+
+.btnRemover:hover {
+    background: #ffd5dc;
+}
+
+/* Modal */
+.overlayModal {
+    position: fixed;
+    inset: 0;
+    background: rgba(7, 26, 53, 0.45);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 1rem;
+    animation: aparecerOverlay 0.2s ease;
+}
+
+.modalAtividade {
+    width: 100%;
+    max-width: 38rem;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #f8fbff;
+    border-radius: 2rem;
+    padding: 2rem;
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.15);
+    animation: aparecerModal 0.25s ease;
+}
+
+/* Botão fechar modal */
+.btnFecharModal {
+    width: 2.5rem;
+    height: 2.5rem;
+    border: none;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btnFecharModal:hover {
+    background: #dce9fa;
+    color: #006bed;
+}
+
+/* Título do formulário */
+.tituloFormulario {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.tituloFormulario i {
+    color: #006bed;
+    font-size: 1.8rem;
+}
+
+.tituloFormulario h1 {
+    font-size: 2rem;
+}
+
+.formNovaAtividade {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    background-color: #fff;
+    padding: 2rem;
+}
+
+/* Campos do formulário */
+.campoFormulario {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    width: 100%;
+}
+
+.campoFormulario>label {
+    font-size: 0.9rem;
+    color: #071a35;
+}
+
+.inputTexto {
+    width: 100%;
+    border: 1px solid #dce7f5;
+    border-radius: 1.2rem;
+    padding: 0.9rem;
+    font-size: 0.9rem;
+    font-family: inherit;
+    color: #071a35;
+    background-color: #f9fbff;
+    outline: none;
+    transition: 0.2s;
+}
+
+.inputTexto:focus {
+    border-color: #0084f8;
+    box-shadow: 0 0 0 3px rgba(0, 132, 248, 0.10);
+}
+
+.inputRadio {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    flex-shrink: 0;
+    cursor: pointer;
+    accent-color: #006bed;
+}
+
+.inputsOpcoes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.opcaoInput {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.infoAlternativas {
+    font-size: 0.8rem;
+    color: #54657a;
+    margin-top: -0.3rem;
+}
+
+/* Botão de cadastro */
+.btnEnviarAtividade {
+    width: 100%;
+    height: 2.8rem;
+    border: none;
+    border-radius: 1rem;
+    background: linear-gradient(135deg, #006bed, #0099fa);
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btnEnviarAtividade:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+/* Animações */
+@keyframes aparecerOverlay {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes aparecerModal {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}

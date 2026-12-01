@@ -1,0 +1,168 @@
+/* MODAL */
+
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 1rem;
+}
+
+.modalConteudo {
+    width: 100%;
+    max-width: 30rem;
+    max-height: 80vh;
+    overflow-y: auto;
+    background: white;
+    padding: 1.5rem;
+    border-radius: 1.25rem;
+    box-sizing: border-box;
+}
+
+.modalConteudo>h2 {
+    margin-top: 0;
+    color: #10233f;
+}
+
+.modalInputPesquisa {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.modalInputPesquisa>input {
+    width: 100%;
+    padding: 0.875rem;
+    margin-bottom: 1rem;
+    border: 0.0625rem solid #dce5ef;
+    border-radius: 0.625rem;
+    box-sizing: border-box;
+    outline: none;
+}
+
+.modalInputPesquisa>input:focus {
+    border-color: #087ff5;
+}
+
+.modalInputPesquisa>button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    box-sizing: border-box;
+    padding: 0rem 0.5rem;
+    margin-bottom: 1rem;
+    border-radius: 1rem;
+    border: none;
+    color: #fff;
+    background-color: #0068d9;
+}
+
+.cardAmigo {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    min-height: 5.5rem;
+    box-sizing: border-box;
+    padding: 0.75rem;
+    margin-bottom: 0.625rem;
+}
+
+/* Avatar */
+.avatarAmigo>img {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 100%;
+}
+
+.infoAmigo {
+    flex: 1;
+    min-width: 0;
+}
+
+.infoAmigo h3 {
+    margin: 0 0 0.4375rem;
+    color: #10233f;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.nivelAmigo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.3125rem 0.5rem;
+    border-radius: 0.625rem;
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    font-weight: 600;
+    white-space: nowrap;
+    background: #edf5fc;
+    color: #087ff5;
+}
+
+.nivelAmigo i {
+    font-size: 0.625rem;
+}
+
+.modalConteudo button {
+    cursor: pointer;
+}
+
+.modalConteudo button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* BOTÃO ADICIONAR USUÁRIO */
+
+.btnAdicionarUsuario {
+    background-color: #087ff5;
+    color: white;
+    border: none;
+    border-radius: 0.5rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.btnAdicionarUsuario:hover {
+    background-color: #0068d9;
+    transform: translateY(-0.0625rem);
+}
+
+.btnAdicionarUsuario:disabled {
+    background-color: #dce5ef;
+    color: #64748b;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* BOTÃO FECHAR */
+
+.btnFechar {
+    width: 100%;
+    padding: 0.625rem;
+    margin-top: 0.9375rem;
+    background-color: #f1f5f9;
+    color: #475569;
+    border: 0.0625rem solid #dce5ef;
+    border-radius: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.btnFechar:hover {
+    background-color: #e2e8f0;
+    color: #0068d9;
+}

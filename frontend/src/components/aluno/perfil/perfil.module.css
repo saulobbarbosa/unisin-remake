@@ -1,0 +1,195 @@
+/* Container Principal */
+.containerPerfil {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    width: 77rem;
+    margin-top: 2rem;
+}
+
+/* Banner da Matéria */
+.banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    height: 12rem;
+    box-sizing: border-box;
+    padding: 2rem 2.5rem;
+    border-radius: 1.5rem;
+    color: #fff;
+    box-shadow: 0 8px 24px #00000031;
+}
+
+.informacaoUser {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+}
+
+.informacaoUser>img {
+    width: 6.5rem;
+    height: 6.5rem;
+    border-radius: 100%;
+}
+
+.textoInfo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.textoInfo>h1 {
+    font-size: 2.25rem;
+    margin-bottom: -1rem;
+    text-shadow: 0 2px 6px #000000A0;
+}
+
+.textoInfo>p {
+    font-size: 1.25rem;
+    color: #888888c2;
+    text-shadow: 0 1px 3px #000000B0;
+    font-weight: bold;
+}
+
+/* Informações de Nível e Moedas do User */
+.blocosInfo {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.nivel,
+.moedas {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.875rem;
+    border-radius: 1rem;
+    font-size: 0.875rem;
+    font-weight: bold;
+}
+
+.nivel {
+    background: #edf5fc;
+    color: #17345c;
+}
+
+.nivel>i {
+    color: #ff9f00;
+}
+
+.moedas {
+    background: #fff4cf;
+    color: #a66a00;
+}
+
+.moedas>img {
+    width: 1rem;
+    height: 1rem;
+}
+
+/* Botão para Editar Perfil */
+.btnEditarPerfil {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    width: 9rem;
+    height: 2.75rem;
+    font-size: 1rem;
+    font-weight: bold;
+    color: #333;
+    border: none;
+    border-radius: 0.75rem;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.btnEditarPerfil:hover {
+    transform: scale(1.05);
+}
+
+/* Configuração da Parte de Baixo do Banner */
+.configParteBaixo {
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+}
+
+/* Estilo para Mostrar o Progresso da Matérias */
+.containerMateria {
+    width: 70%;
+}
+
+.containerMateria>h1 {
+    font-size: 1.25rem;
+    margin-bottom: 2rem;
+}
+
+.divExibirMateria {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+}
+
+.divMateria {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 48%;
+    border-radius: 1rem;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.divMateria:hover {
+    transform: translateY(-0.5rem);
+    box-shadow: 0px 10px 10px 5px #0173ff24;
+}
+
+.iconeMateria {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 1rem;
+}
+
+.iconeMateria>i {
+    font-size: 1.7rem;
+    color: #fff;
+}
+
+.infoMateria {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.infoMateria>h2 {
+    font-size: 1rem;
+}
+
+.infoMateria>p {
+    font-size: 0.875rem;
+    color: #54657a;
+}
+
+/* Barra de Progesso */
+.barraProgresso {
+    width: 100%;
+    height: 0.5rem;
+    border-radius: 1rem;
+    background-color: #e0e0e0;
+    overflow: hidden;
+}
+
+.progressoPreenchido {
+    height: 100%;
+    background: linear-gradient(90deg, #006bed, #0099fa);
+    border-radius: inherit;
+    transition: width 0.4s ease;
+}

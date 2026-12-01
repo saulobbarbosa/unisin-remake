@@ -1,0 +1,16 @@
+.container {
+    height: 100dvh;
+    overflow: hidden;
+}
+
+.main {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    height: calc(100dvh - 4rem); /* desconta a TopBar */
+    margin-top: 4rem;
+    overflow-y: auto;
+    overflow-x: hidden;
+    z-index: 1;
+    user-select: none;
+}
