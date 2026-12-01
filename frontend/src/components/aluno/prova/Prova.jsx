@@ -17,6 +17,7 @@ export default function TelaProva() {
     const [respostas, setRespostas] = useState(new Map());
     const [resultado, setResultado] = useState(null);
     const [erro, setErro] = useState(null);
+    const [enviando, setEnviando] = useState(false);
 
     const iniciar = useCallback(async () => {
         try {
@@ -63,6 +64,11 @@ export default function TelaProva() {
     };
 
     const finalizar = async () => {
+        if (enviando) {
+            return;
+        }
+        setEnviando(true);
+        setErro(null);
         try {
             const response = await axios.post("/api/avaliacoes/finalizar", {
                 id_modulo_ensino: idModulo,
@@ -78,6 +84,8 @@ export default function TelaProva() {
                 error.response?.data?.erro
                 || "Erro ao finalizar prova. Tente novamente."
             );
+        } finally {
+            setEnviando(false);
         }
     };
 
@@ -99,9 +107,10 @@ export default function TelaProva() {
                 <p>{erro}</p>
                 <button
                     className={Style.btnConfirmar}
-                    onClick={iniciar}
+                    disabled={enviando}
+                    onClick={questoes.length > 0 ? finalizar : iniciar}
                 >
-                    <p>Tentar novamente</p>
+                    <p>{enviando ? "Enviando…" : "Tentar novamente"}</p>
                 </button>
             </div>
         );
@@ -189,11 +198,11 @@ export default function TelaProva() {
                     ))}
                 </div>
                 <button
-                    disabled={selecionada === undefined}
+                    disabled={selecionada === undefined || enviando}
                     className={Style.btnConfirmar}
                     onClick={proxima}
                 >
-                    <p>{indice + 1 === total ? "Finalizar prova" : "Próxima"}</p>
+                    <p>{enviando ? "Enviando…" : (indice + 1 === total ? "Finalizar prova" : "Próxima")}</p>
                 </button>
             </div>
         </div>

@@ -18,6 +18,7 @@ export default function TelaAtividade() {
     const [selecionada, setSelecionada] = useState(null);
     const [resultado, setResultado] = useState(null);
     const [erro, setErro] = useState(null);
+    const [enviando, setEnviando] = useState(false);
 
     const carregarAtividade = useCallback(async () => {
         try {
@@ -43,6 +44,10 @@ export default function TelaAtividade() {
     }, [idAtividade, carregarAtividade]);
 
     const confirmar = async () => {
+        if (enviando) {
+            return;
+        }
+        setEnviando(true);
         try {
             setErro(null);
             const response = await axios.post(`/api/atividades/${idAtividade}/responder`, {
@@ -55,6 +60,8 @@ export default function TelaAtividade() {
                 error.response?.data?.erro
                 || "Erro ao responder atividade. Tente novamente."
             );
+        } finally {
+            setEnviando(false);
         }
     };
 
@@ -101,11 +108,11 @@ export default function TelaAtividade() {
                     })}
                 </div>
                 <button
-                    disabled={selecionada === null || respondida}
+                    disabled={selecionada === null || respondida || enviando}
                     className={Style.btnConfirmar}
                     onClick={confirmar}
                 >
-                    <p>{respondida ? "Resposta Confirmada" : "Confirmar resposta"}</p>
+                    <p>{enviando ? "Enviando…" : (respondida ? "Resposta Confirmada" : "Confirmar resposta")}</p>
                 </button>
                 {resultado && (
                     <div>
