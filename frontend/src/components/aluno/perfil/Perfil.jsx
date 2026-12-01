@@ -9,22 +9,12 @@ import ModalEditarPerfil from "./modal-editar/Editar";
 
 export default function TelaPerfil() {
     const [dadosUser, setDadosUser] = useState(null);
-    const [materias, setMaterias] = useState([]);
     const [modalEditar, setModalEditar] = useState(false);
     const { alunoId } = useParams();
 
     const proprioUsuario = localStorage.getItem("id") === alunoId;
 
     useEffect(() => {
-        const carregarMaterias = async () => {
-            try {
-                const response = await axios.get("/dadosJson/materias.json");
-                setMaterias(response.data);
-            } catch (error) {
-                console.error("Erro ao carregar matérias", error);
-            }
-        }
-
         const carregarDados = async () => {
             try {
                 const response = await axios.get(`/api/alunos/${alunoId}`, {
@@ -39,8 +29,9 @@ export default function TelaPerfil() {
         }
 
         carregarDados();
-        carregarMaterias();
     }, [alunoId, proprioUsuario]);
+
+    const materias = dadosUser?.progresso || [];
 
     return (
         <div className={Style.containerPerfil}>
@@ -95,7 +86,7 @@ export default function TelaPerfil() {
                     <h1>Progresso nas matérias</h1>
                     <div className={Style.divExibirMateria}>
                         {materias.map(materia => (
-                            <div key={materia.id} className={Style.divMateria}>
+                            <div key={materia.id_modulo_ensino} className={Style.divMateria}>
                                 <div className={Style.iconeMateria}
                                     style={{ backgroundColor: materia.background }}
                                 >
@@ -106,10 +97,10 @@ export default function TelaPerfil() {
                                     <div className={Style.barraProgresso}>
                                         <div
                                             className={Style.progressoPreenchido}
-                                            style={{ width: "50%" }}
+                                            style={{ width: `${materia.pct}%` }}
                                         ></div>
                                     </div>
-                                    <p>0% concluído</p>
+                                    <p>{materia.pct}% concluído</p>
                                 </div>
                             </div>
                         ))}
