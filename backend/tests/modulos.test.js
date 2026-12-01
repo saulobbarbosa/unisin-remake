@@ -127,7 +127,16 @@ test('consulta módulo com níveis e alunos associados', async () => {
   const lista = await request(app)
     .get('/api/modulos')
     .set('Authorization', `Bearer ${tokenAluno}`);
-  expect(lista.body).toHaveLength(1);
+  expect(lista.body.some((m) => m.nome === 'Frações')).toBe(true);
+});
+
+test('modulos trazem icone cor e gradiente das materias', async () => {
+  const lista = await request(app).get('/api/modulos').set('Authorization', `Bearer ${tokenAdmin}`);
+  const mat = lista.body.find(m => m.nome === 'Matemática');
+  expect(mat).toBeDefined();
+  expect(mat.icone).toBe('calculator');
+  expect(mat.background).toBe('#006bed');
+  expect(mat.gradient).toBe('linear-gradient(135deg, #006bed, #003b8e)');
 });
 
 test('administrador edita o nome do módulo', async () => {

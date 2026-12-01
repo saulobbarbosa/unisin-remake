@@ -66,6 +66,9 @@ async function listar(filtros) {
     .map((modulo) => ({
       id_modulo_ensino: modulo.id_modulo_ensino,
       nome: modulo.nome,
+      icone: modulo.icone,
+      background: modulo.background,
+      gradient: modulo.gradient,
       niveis: niveisUnicos(modulo.matriculas),
       total_alunos: new Set(modulo.matriculas.map((matricula) => matricula.aluno_id_usuario))
         .size
@@ -104,6 +107,9 @@ async function buscarPorId(id_modulo_ensino, solicitante) {
   return {
     id_modulo_ensino: modulo.id_modulo_ensino,
     nome: modulo.nome,
+    icone: modulo.icone,
+    background: modulo.background,
+    gradient: modulo.gradient,
     niveis: niveisUnicos(modulo.matriculas),
     alunos: matriculas.map((matricula) => formatarMatricula(matricula, true))
   };
@@ -115,8 +121,19 @@ async function criar(dados) {
   const existente = await ModuloEnsino.findOne({ where: { nome: dados.nome } });
   if (existente) throw criarErro('Já existe um módulo com esse nome', 409);
 
-  const modulo = await ModuloEnsino.create({ nome: dados.nome });
-  return { id_modulo_ensino: modulo.id_modulo_ensino, nome: modulo.nome };
+  const modulo = await ModuloEnsino.create({
+    nome: dados.nome,
+    icone: dados.icone ?? null,
+    background: dados.background ?? null,
+    gradient: dados.gradient ?? null
+  });
+  return {
+    id_modulo_ensino: modulo.id_modulo_ensino,
+    nome: modulo.nome,
+    icone: modulo.icone,
+    background: modulo.background,
+    gradient: modulo.gradient
+  };
 }
 
 async function atualizar(id_modulo_ensino, dados) {
@@ -132,7 +149,19 @@ async function atualizar(id_modulo_ensino, dados) {
     await modulo.update({ nome: dados.nome });
   }
 
-  return { id_modulo_ensino: modulo.id_modulo_ensino, nome: modulo.nome };
+  const aparencia = {};
+  for (const campo of ['icone', 'background', 'gradient']) {
+    if (dados[campo] !== undefined) aparencia[campo] = dados[campo];
+  }
+  if (Object.keys(aparencia).length) await modulo.update(aparcencia);
+
+  return {
+    id_modulo_ensino: modulo.id_modulo_ensino,
+    nome: modulo.nome,
+    icone: modulo.icone,
+    background: modulo.background,
+    gradient: modulo.gradient
+  };
 }
 
 async function associarAluno(id_modulo_ensino, dados) {
@@ -186,6 +215,9 @@ async function meus(id_aluno) {
   return matriculas.map((matricula) => ({
     id_modulo_ensino: matricula.id_modulo_ensino,
     nome: matricula.modulo.nome,
+    icone: matricula.modulo.icone,
+    background: matricula.modulo.background,
+    gradient: matricula.modulo.gradient,
     id_nivel_ensino: matricula.id_nivel_ensino,
     nivel_ensino: matricula.nivelEnsino
       ? {
