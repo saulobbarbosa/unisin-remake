@@ -169,3 +169,13 @@ test('administrador cadastra outro administrador', async () => {
     });
   expect(negado.status).toBe(403);
 });
+
+test('cadastra escola e professor sem dt_nasc e com telefone', async () => {
+  const escola = await request(app).post('/api/escolas').send({ nome: 'Escola T1', email: 'escola-t1@teste.com', senha: 'senha123', telefone: '(11) 90000-0001', cep: '00000-001', rua: 'Rua A', cidade: 'São Paulo', estado: 'SP', numero: '10' });
+  expect(escola.status).toBe(201);
+  expect(escola.body.telefone).toBe('(11) 90000-0001');
+  const loginEscola = await request(app).post('/api/auth/login').send({ email: 'escola-t1@teste.com', senha: 'senha123' });
+  const prof = await request(app).post('/api/escolas/professores').set('Authorization', `Bearer ${loginEscola.body.token}`).send({ nome: 'Prof T1', email: 'prof-t1@teste.com', senha: 'senha123', telefone: '(11) 90000-0002' });
+  expect(prof.status).toBe(201);
+  expect(prof.body.telefone).toBe('(11) 90000-0002');
+});

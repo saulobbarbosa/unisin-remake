@@ -26,7 +26,7 @@ function semSenha(usuario) {
 }
 
 async function criarUsuarioComPerfil(dados, criarPerfil) {
-  exigir(dados, ['nome', 'dt_nasc', 'email', 'senha']);
+  exigir(dados, ['nome', 'email', 'senha']);
 
   const existente = await Usuario.scope('comSenha').findOne({
     where: { email: dados.email }
@@ -39,7 +39,8 @@ async function criarUsuarioComPerfil(dados, criarPerfil) {
     const usuario = await Usuario.create(
       {
         nome: dados.nome,
-        dt_nasc: dados.dt_nasc,
+        dt_nasc: dados.dt_nasc || null,
+        telefone: dados.telefone || null,
         email: dados.email,
         senha
       },
