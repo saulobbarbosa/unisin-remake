@@ -879,6 +879,8 @@ INPUT:
     "id_modulo_ensino": 1
 }
 
+`id_modulo_ensino` é opcional no `iniciar`: omitir inicia uma prova global (sem módulo-alvo).
+
 Output:
 
 {
@@ -935,6 +937,7 @@ Permissão: aluno
 INPUT:
 
 {
+    "id_modulo_ensino": 1,
     "respostas": [
         {
             "id_atividade": 1,
@@ -967,7 +970,7 @@ Output:
 }
 ```
 
-Quando a prova tem módulo-alvo, o servidor confia no módulo guardado no `iniciar`; enviar um `id_modulo_ensino` diferente no `finalizar` retorna 400. Uma matrícula ativa por matéria — refazer a prova sobrescreve o nível anterior.
+O cliente deve reenviar no `finalizar` o mesmo `id_modulo_ensino` informado no `iniciar`: omitir ou enviar um valor diferente retorna 400 — o módulo guardado no `iniciar` é a autoridade. Prova global (sem módulo) pode omitir o campo no `finalizar`. No retorno da prova global, `id_modulo_ensino` e `matricula` vêm `null`. Uma matrícula ativa por matéria — refazer a prova sobrescreve o nível anterior.
 
 ---
 

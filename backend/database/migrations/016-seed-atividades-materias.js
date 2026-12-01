@@ -165,38 +165,13 @@ const ATIVIDADES = [
 ];
 
 async function up(queryInterface) {
+  if (process.env.NODE_ENV === 'production') return;
   const sequelize = queryInterface.sequelize;
 
   const [users] = await sequelize.query(
     `SELECT id_usuario FROM usuario WHERE email = '${EMAIL}'`
   );
   if (users.length) return; // idempotente
-
-  const senhaHash = await bcrypt.hash('seed-professor-123', 10);
-
-  await queryInterface.bulkInsert('usuario', [
-    { nome: 'Professor Sistema', email: EMAIL, senha: senhaHash, dt_nasc: null }
-  ]);
-
-  const [userRows] = await sequelize.query(
-    'SELECT id_usuario FROM usuario WHERE email = :email',
-    { replacements: { email: EMAIL } }
-  );
-  const idUsuario = userRows[0].id_usuario;
-
-  await queryInterface.bulkInsert('escola', [
-    { id_usuario: idUsuario, nome: 'Sistema UNISIN' }
-  ]);
-
-  const [escolaRows] = await sequelize.query(
-    'SELECT id_escola FROM escola WHERE id_usuario = :idUsuario',
-    { replacements: { idUsuario } }
-  );
-  const idEscola = escolaRows[0].id_escola;
-
-  await queryInterface.bulkInsert('professor', [
-    { id_usuario: idUsuario, id_escola: idEscola }
-  ]);
 
   const [modulos] = await sequelize.query(
     'SELECT id_modulo_ensino, nome FROM modulo_ensino'
@@ -208,35 +183,74 @@ async function up(queryInterface) {
     }
   }
 
-  for (const atividade of ATIVIDADES) {
-    await queryInterface.bulkInsert('atividade', [
-      {
-        id_nivel_ensino: atividade.nivel,
-        id_professor: idUsuario,
-        id_modulo_ensino: idPorNome.get(atividade.materia),
-        tipo: 'multipla_escolha',
-        pergunta: atividade.pergunta,
-        ativo: true,
-        data_criacao: new Date()
-      }
-    ]);
+  const senhaHash = await bcrypt.hash('seed-professor-123', 10);
 
-    const [rows] = await sequelize.query(
-      'SELECT id_atividade FROM atividade WHERE pergunta = :pergunta AND id_professor = :idUsuario ORDER BY id_atividade DESC LIMIT 1',
-      { replacements: { pergunta: atividade.pergunta, idUsuario } }
+  await sequelize.transaction(async (transaction) => {
+    await queryInterface.bulkInsert(
+      'usuario',
+      [{ nome: 'Professor Sistema', email: EMAIL, senha: senhaHash, dt_nasc: null }],
+      { transaction }
     );
-    const idAtividade = rows[0].id_atividade;
+
+    const [userRows] = await sequelize.query(
+      'SELECT id_usuario FROM usuario WHERE email = :email',
+      { replacements: { email: EMAIL }, transaction }
+    );
+    const idUsuario = userRows[0].id_usuario;
 
     await queryInterface.bulkInsert(
-      'resposta',
-      atividade.alternativas.map((alt, indice) => ({
-        atividade_id_atividade: idAtividade,
-        resposta: alt.resposta,
-        validade: alt.validade,
-        ordem: indice + 1
-      }))
+      'escola',
+      [{ id_usuario: idUsuario, nome: 'Sistema UNISIN' }],
+      { transaction }
     );
-  }
+
+    const [escolaRows] = await sequelize.query(
+      'SELECT id_escola FROM escola WHERE id_usuario = :idUsuario',
+      { replacements: { idUsuario }, transaction }
+    );
+    const idEscola = escolaRows[0].id_escola;
+
+    await queryInterface.bulkInsert(
+      'professor',
+      [{ id_usuario: idUsuario, id_escola: idEscola }],
+      { transaction }
+    );
+
+    for (const atividade of ATIVIDADES) {
+      await queryInterface.bulkInsert(
+        'atividade',
+        [
+          {
+            id_nivel_ensino: atividade.nivel,
+            id_professor: idUsuario,
+            id_modulo_ensino: idPorNome.get(atividade.materia),
+            tipo: 'multipla_escolha',
+            pergunta: atividade.pergunta,
+            ativo: true,
+            data_criacao: new Date()
+          }
+        ],
+        { transaction }
+      );
+
+      const [rows] = await sequelize.query(
+        'SELECT id_atividade FROM atividade WHERE pergunta = :pergunta AND id_professor = :idUsuario ORDER BY id_atividade DESC LIMIT 1',
+        { replacements: { pergunta: atividade.pergunta, idUsuario }, transaction }
+      );
+      const idAtividade = rows[0].id_atividade;
+
+      await queryInterface.bulkInsert(
+        'resposta',
+        atividade.alternativas.map((alt, indice) => ({
+          atividade_id_atividade: idAtividade,
+          resposta: alt.resposta,
+          validade: alt.validade,
+          ordem: indice + 1
+        })),
+        { transaction }
+      );
+    }
+  });
 }
 
 async function down(queryInterface) {
