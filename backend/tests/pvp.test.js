@@ -111,8 +111,7 @@ beforeAll(async () => {
     .post('/api/atividades')
     .set('Authorization', `Bearer ${loginProfessor.body.token}`)
     .send({
-      nome_atividade: 'Pergunta PvP',
-      pergunta: 'Quanto é 1 + 1?',
+      pergunta: 'Pergunta PvP?',
       id_nivel_ensino: 1,
       tipo: 'multipla_escolha',
       alternativas: [

@@ -1,4 +1,4 @@
-const { literal } = require('sequelize');
+const { literal, fn, col } = require('sequelize');
 const {
   sequelize,
   Atividade,
@@ -8,7 +8,8 @@ const {
   Professor,
   Usuario,
   Aluno,
-  AlunoAtividade
+  AlunoAtividade,
+  ModuloEnsino
 } = require('../models');
 const config = require('../config/business');
 const ConquistaService = require('./ConquistaService');
@@ -19,6 +20,7 @@ const TIPOS = ['multipla_escolha', 'verdadeiro_falso'];
 
 const incluir = [
   { model: NivelEnsino, as: 'nivelEnsino' },
+  { model: ModuloEnsino, as: 'modulo' },
   {
     model: Professor,
     as: 'professor',
@@ -58,7 +60,7 @@ function validarAlternativas(tipo, alternativas) {
   }
 }
 
-function formatar(atividade, revelarResposta) {
+function formatar(atividade, revelarResposta, totalRespostas = 0) {
   const dados = typeof atividade.get === 'function' ? atividade.get({ plain: true }) : atividade;
   const alternativas = (dados.alternativas || [])
     .sort((a, b) => a.ordem - b.ordem)
@@ -74,7 +76,6 @@ function formatar(atividade, revelarResposta) {
 
   return {
     id_atividade: dados.id_atividade,
-    nome_atividade: dados.nome_atividade,
     pergunta: dados.pergunta,
     tipo: dados.tipo,
     ativo: Boolean(dados.ativo),
@@ -83,6 +84,17 @@ function formatar(atividade, revelarResposta) {
     nivel_ensino: dados.nivelEnsino
       ? { id_nivel_ensino: dados.nivelEnsino.id_nivel_ensino, nome: dados.nivelEnsino.nome }
       : null,
+    id_modulo_ensino: dados.id_modulo_ensino || null,
+    modulo: dados.modulo
+      ? {
+          id_modulo_ensino: dados.modulo.id_modulo_ensino,
+          nome: dados.modulo.nome,
+          icone: dados.modulo.icone,
+          background: dados.modulo.background,
+          gradient: dados.modulo.gradient
+        }
+      : null,
+    total_respostas: Number(totalRespostas) || 0,
     id_professor: dados.id_professor,
     professor:
       dados.professor && dados.professor.usuario
@@ -101,7 +113,7 @@ function formatar(atividade, revelarResposta) {
 }
 
 async function criar(id_professor, dados) {
-  exigir(dados, ['nome_atividade', 'pergunta', 'id_nivel_ensino']);
+  exigir(dados, ['pergunta', 'id_nivel_ensino']);
 
   const tipo = dados.tipo || 'multipla_escolha';
   validarTipo(tipo);
@@ -110,12 +122,17 @@ async function criar(id_professor, dados) {
   const nivel = await NivelEnsino.findByPk(dados.id_nivel_ensino);
   if (!nivel) throw criarErro('Nível de ensino não encontrado', 404);
 
+  if (dados.id_modulo_ensino !== undefined && dados.id_modulo_ensino !== null) {
+    const modulo = await ModuloEnsino.findByPk(dados.id_modulo_ensino);
+    if (!modulo) throw criarErro('Modulo nao encontrado', 404);
+  }
+
   const atividade = await sequelize.transaction(async (transaction) => {
     const nova = await Atividade.create(
       {
         id_nivel_ensino: dados.id_nivel_ensino,
+        id_modulo_ensino: dados.id_modulo_ensino || null,
         id_professor,
-        nome_atividade: dados.nome_atividade,
         tipo,
         pergunta: dados.pergunta,
         ativo: dados.ativo === undefined ? true : Boolean(dados.ativo)
@@ -153,6 +170,7 @@ async function criar(id_professor, dados) {
 async function listar(filtros, solicitante) {
   const where = {};
   if (filtros.id_nivel_ensino) where.id_nivel_ensino = Number(filtros.id_nivel_ensino);
+  if (filtros.id_modulo_ensino) where.id_modulo_ensino = Number(filtros.id_modulo_ensino);
   if (filtros.id_professor) where.id_professor = Number(filtros.id_professor);
 
   if (solicitante.tipo === 'aluno') {
@@ -167,8 +185,25 @@ async function listar(filtros, solicitante) {
     order: [['id_atividade', 'ASC']]
   });
 
+  const ids = atividades.map((atividade) => atividade.id_atividade);
+  const totais = ids.length
+    ? await AlunoAtividade.findAll({
+        attributes: ['id_atividade', [fn('COUNT', col('id_atividade')), 'total']],
+        where: { id_atividade: ids },
+        group: ['id_atividade'],
+        raw: true
+      })
+    : [];
+  const totalPorId = new Map(
+    totais.map((item) => [item.id_atividade, Number(item.total) || 0])
+  );
+
   return atividades.map((atividade) =>
-    formatar(atividade, solicitante.tipo !== 'aluno')
+    formatar(
+      atividade,
+      solicitante.tipo !== 'aluno',
+      totalPorId.get(atividade.id_atividade) || 0
+    )
   );
 }
 
@@ -179,7 +214,8 @@ async function buscarPorId(id_atividade, solicitante) {
     throw criarErro('Atividade não encontrada', 404);
   }
 
-  return formatar(atividade, solicitante.tipo !== 'aluno');
+  const total = await AlunoAtividade.count({ where: { id_atividade } });
+  return formatar(atividade, solicitante.tipo !== 'aluno', total);
 }
 
 async function atualizar(id_atividade, id_professor, dados) {
@@ -209,9 +245,14 @@ async function atualizar(id_atividade, id_professor, dados) {
     if (!nivel) throw criarErro('Nível de ensino não encontrado', 404);
   }
 
+  if (dados.id_modulo_ensino !== undefined && dados.id_modulo_ensino !== null) {
+    const modulo = await ModuloEnsino.findByPk(dados.id_modulo_ensino);
+    if (!modulo) throw criarErro('Modulo nao encontrado', 404);
+  }
+
   await sequelize.transaction(async (transaction) => {
     const alteracoes = {};
-    for (const campo of ['nome_atividade', 'pergunta', 'id_nivel_ensino', 'tipo']) {
+    for (const campo of ['pergunta', 'id_nivel_ensino', 'id_modulo_ensino', 'tipo']) {
       if (dados[campo] !== undefined) alteracoes[campo] = dados[campo];
     }
     if (Object.keys(alteracoes).length > 0) {
@@ -253,6 +294,21 @@ async function atualizar(id_atividade, id_professor, dados) {
   });
 
   return buscarPorId(id_atividade, { tipo: 'professor' });
+}
+
+async function remover(id_atividade, id_professor) {
+  const atividade = await Atividade.findByPk(id_atividade);
+  if (!atividade) throw criarErro('Atividade não encontrada', 404);
+  if (atividade.id_professor !== id_professor) {
+    throw criarErro('Professor só pode remover as próprias atividades', 403);
+  }
+
+  const conclusoes = await AlunoAtividade.count({ where: { id_atividade } });
+  if (conclusoes > 0) throw criarErro('Atividade possui respostas e não pode ser removida', 409);
+
+  const removida = atividade.get({ plain: true });
+  await atividade.destroy();
+  return removida;
 }
 
 async function alterarStatus(id_atividade, id_professor, ativo) {
@@ -357,7 +413,6 @@ async function concluidas(id_aluno) {
 
   return conclusoes.map((conclusao) => ({
     id_atividade: conclusao.id_atividade,
-    nome_atividade: conclusao.atividade.nome_atividade,
     pergunta: conclusao.atividade.pergunta,
     nivel_ensino: conclusao.atividade.nivelEnsino
       ? {
@@ -398,6 +453,7 @@ module.exports = {
   listar,
   buscarPorId,
   atualizar,
+  remover,
   alterarStatus,
   responder,
   concluidas,

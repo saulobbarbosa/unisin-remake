@@ -40,6 +40,9 @@ NivelEnsino.hasMany(Aluno, { foreignKey: 'id_nivel_ensino', as: 'alunos' });
 Atividade.belongsTo(NivelEnsino, { foreignKey: 'id_nivel_ensino', as: 'nivelEnsino' });
 NivelEnsino.hasMany(Atividade, { foreignKey: 'id_nivel_ensino', as: 'atividades' });
 
+Atividade.belongsTo(ModuloEnsino, { foreignKey: 'id_modulo_ensino', as: 'modulo' });
+ModuloEnsino.hasMany(Atividade, { foreignKey: 'id_modulo_ensino', as: 'atividades' });
+
 Atividade.belongsTo(Professor, { foreignKey: 'id_professor', as: 'professor' });
 Professor.hasMany(Atividade, { foreignKey: 'id_professor', as: 'atividades' });
 

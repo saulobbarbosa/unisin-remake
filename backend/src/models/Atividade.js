@@ -6,8 +6,8 @@ const Atividade = sequelize.define(
   {
     id_atividade: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
     id_nivel_ensino: { type: DataTypes.INTEGER, allowNull: false },
+    id_modulo_ensino: { type: DataTypes.INTEGER, allowNull: true },
     id_professor: { type: DataTypes.INTEGER, allowNull: false },
-    nome_atividade: { type: DataTypes.STRING(120), allowNull: false },
     tipo: {
       type: DataTypes.ENUM('multipla_escolha', 'verdadeiro_falso'),
       allowNull: false,

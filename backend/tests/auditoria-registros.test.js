@@ -87,7 +87,6 @@ beforeAll(async () => {
     .post('/api/atividades')
     .set('Authorization', `Bearer ${loginProfessor.token}`)
     .send({
-      nome_atividade: 'Atividade Auditoria',
       pergunta: 'Pergunta?',
       id_nivel_ensino: 1,
       tipo: 'multipla_escolha',
@@ -100,7 +99,7 @@ beforeAll(async () => {
   await request(app)
     .put(`/api/atividades/${atividade.body.id_atividade}`)
     .set('Authorization', `Bearer ${loginProfessor.token}`)
-    .send({ nome_atividade: 'Atividade Editada' });
+    .send({ pergunta: 'Atividade Editada' });
 
   await request(app)
     .patch(`/api/atividades/${atividade.body.id_atividade}/status`)

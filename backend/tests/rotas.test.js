@@ -63,7 +63,6 @@ beforeAll(async () => {
     .post('/api/atividades')
     .set('Authorization', `Bearer ${professor.token}`)
     .send({
-      nome_atividade: 'Atividade Rotas',
       pergunta: 'Pergunta inicial?',
       id_nivel_ensino: 1,
       tipo: 'multipla_escolha',
@@ -92,7 +91,7 @@ beforeAll(async () => {
   const modulos = await request(app)
     .get('/api/modulos')
     .set('Authorization', `Bearer ${tokenAdmin}`);
-  idModulo = modulos.body[0].id_modulo_ensino;
+  idModulo = modulos.body.find((m) => m.nome === 'Módulo Rotas').id_modulo_ensino;
 
   await request(app)
     .post(`/api/modulos/${idModulo}/alunos`)
@@ -176,7 +175,6 @@ test('lista atividades, consulta como professor e edita alternativas', async () 
     .put(`/api/atividades/${idAtividade}`)
     .set('Authorization', `Bearer ${professor.token}`)
     .send({
-      nome_atividade: 'Atividade Rotas Editada',
       pergunta: 'Pergunta editada?',
       tipo: 'verdadeiro_falso',
       alternativas: [
@@ -185,7 +183,7 @@ test('lista atividades, consulta como professor e edita alternativas', async () 
       ]
     });
   expect(atualizada.status).toBe(200);
-  expect(atualizada.body.nome_atividade).toBe('Atividade Rotas Editada');
+  expect(atualizada.body.pergunta).toBe('Pergunta editada?');
   expect(atualizada.body.alternativas).toHaveLength(2);
 });
 

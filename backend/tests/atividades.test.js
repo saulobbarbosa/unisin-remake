@@ -49,7 +49,6 @@ async function criarProfessor(email, nomeEscola, emailEscola) {
 }
 
 const atividadeBase = {
-  nome_atividade: 'Matemática básica',
   pergunta: 'Quanto é 2 + 2?',
   id_nivel_ensino: 1,
   tipo: 'multipla_escolha',
@@ -113,7 +112,7 @@ test('professor não edita atividade de outro professor', async () => {
   const resposta = await request(app)
     .put(`/api/atividades/${idAtividade}`)
     .set('Authorization', `Bearer ${tokenOutroProfessor}`)
-    .send({ nome_atividade: 'Invadida' });
+    .send({ pergunta: 'Invadida' });
 
   expect(resposta.status).toBe(403);
 });
@@ -219,4 +218,28 @@ test('lista atividades concluídas do aluno', async () => {
   expect(resposta.status).toBe(200);
   expect(resposta.body).toHaveLength(1);
   expect(resposta.body[0].id_atividade).toBe(idAtividade);
+});
+
+test('atividade cadastra sem nome_atividade e com modulo, e total_respostas cresce', async () => {
+  const modulo = await request(app).get('/api/modulos').set('Authorization', `Bearer ${tokenProfessor}`);
+  const idModulo = modulo.body.find(m => m.nome === 'Matemática').id_modulo_ensino;
+  const r = await request(app).post('/api/atividades').set('Authorization', `Bearer ${tokenProfessor}`).send({ pergunta: 'Quanto é 3+3?', id_nivel_ensino: 1, id_modulo_ensino: idModulo, tipo: 'multipla_escolha', alternativas: [{ resposta: '5', validade: false }, { resposta: '6', validade: true }] });
+  expect(r.status).toBe(201);
+  expect(r.body.nome_atividade).toBeUndefined();
+  const lista = await request(app).get(`/api/atividades?id_modulo_ensino=${idModulo}`).set('Authorization', `Bearer ${tokenAluno}`);
+  expect(lista.body.some(a => a.id_atividade === r.body.id_atividade)).toBe(true);
+  expect(typeof lista.body.find(a => a.id_atividade === r.body.id_atividade).total_respostas).toBe('number');
+  const tudo = await request(app).get(`/api/atividades`).set('Authorization', `Bearer ${tokenProfessor}`);
+  const itemConcluido = tudo.body.find(a => a.id_atividade === idAtividade);
+  expect(itemConcluido && itemConcluido.total_respostas >= 1).toBe(true);
+});
+
+test('DELETE atividade com Conclusao retorna 409, sem Conclusao apaga', async () => {
+  const com = await request(app).delete(`/api/atividades/${idAtividade}`).set('Authorization', `Bearer ${tokenProfessor}`);
+  expect(com.status).toBe(409); // idAtividade ja foi concluida no teste anterior
+  const nova = await request(app).post('/api/atividades').set('Authorization', `Bearer ${tokenProfessor}`).send(atividadeBase);
+  const sem = await request(app).delete(`/api/atividades/${nova.body.id_atividade}`).set('Authorization', `Bearer ${tokenProfessor}`);
+  expect(sem.status).toBe(200);
+  const depois = await request(app).get(`/api/atividades/${nova.body.id_atividade}`).set('Authorization', `Bearer ${tokenProfessor}`);
+  expect(depois.status).toBe(404);
 });

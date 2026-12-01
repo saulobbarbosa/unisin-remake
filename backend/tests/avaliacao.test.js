@@ -17,7 +17,6 @@ async function criarAtividade(nome) {
     .post('/api/atividades')
     .set('Authorization', `Bearer ${tokenProfessor}`)
     .send({
-      nome_atividade: nome,
       pergunta: `Pergunta ${nome}?`,
       id_nivel_ensino: 1,
       tipo: 'multipla_escolha',

@@ -7,7 +7,6 @@ async function criar(req, res) {
     const atividade = await AtividadeService.criar(req.usuario.id_usuario, req.body);
     await registrarAuditoria(req.usuario, 'inclusao', 'atividade', atividade.id_atividade, {
       id_atividade: atividade.id_atividade,
-      nome_atividade: atividade.nome_atividade,
       tipo: atividade.tipo,
       id_nivel_ensino: atividade.id_nivel_ensino
     });
@@ -46,7 +45,7 @@ async function atualizar(req, res) {
       req.body
     );
     const detalhes = { id_atividade: atividade.id_atividade };
-    for (const campo of ['nome_atividade', 'tipo', 'id_nivel_ensino']) {
+    for (const campo of ['tipo', 'id_nivel_ensino', 'id_modulo_ensino']) {
       if (req.body[campo] !== undefined) detalhes[campo] = req.body[campo];
     }
     await registrarAuditoria(
@@ -76,11 +75,27 @@ async function alterarStatus(req, res) {
       atividade.id_atividade,
       {
         id_atividade: atividade.id_atividade,
-        nome_atividade: atividade.nome_atividade,
         ativo: atividade.ativo
       }
     );
     return res.json(atividade);
+  } catch (erro) {
+    return responderErro(res, erro);
+  }
+}
+
+async function remover(req, res) {
+  try {
+    const removida = await AtividadeService.remover(
+      Number(req.params.id),
+      req.usuario.id_usuario
+    );
+    await registrarAuditoria(req.usuario, 'exclusao', 'atividade', removida.id_atividade, {
+      id_atividade: removida.id_atividade,
+      tipo: removida.tipo,
+      id_nivel_ensino: removida.id_nivel_ensino
+    });
+    return res.json({ removida: true, id_atividade: removida.id_atividade });
   } catch (erro) {
     return responderErro(res, erro);
   }
@@ -108,4 +123,4 @@ async function concluidas(req, res) {
   }
 }
 
-module.exports = { criar, listar, buscar, atualizar, alterarStatus, responder, concluidas };
+module.exports = { criar, listar, buscar, atualizar, remover, alterarStatus, responder, concluidas };

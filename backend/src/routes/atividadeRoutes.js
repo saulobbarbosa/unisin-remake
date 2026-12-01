@@ -10,6 +10,7 @@ router.get('/', authMiddleware, AtividadeController.listar);
 router.get('/concluidas', authMiddleware, permitir('aluno'), AtividadeController.concluidas);
 router.get('/:id', authMiddleware, AtividadeController.buscar);
 router.put('/:id', authMiddleware, permitir('professor'), AtividadeController.atualizar);
+router.delete('/:id', authMiddleware, permitir('professor'), AtividadeController.remover);
 router.patch(
   '/:id/status',
   authMiddleware,
