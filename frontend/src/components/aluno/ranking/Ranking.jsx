@@ -20,7 +20,7 @@ export default function TelaRanking() {
                         Authorization: `Bearer ${localStorage.getItem("token")}`
                     }
                 });
-                setRankMoedas(response.data.moedas || []);
+                setRankMoedas(response.data || []);
             } catch (error) {
                 console.error("Erro ao Buscar dados do Rank de Moedas", error);
             }
@@ -32,7 +32,7 @@ export default function TelaRanking() {
                         Authorization: `Bearer ${localStorage.getItem("token")}`
                     }
                 });
-                setRankNivel(response.data.nivel || []);
+                setRankNivel(response.data || []);
             } catch (error) {
                 console.error("Erro ao Buscar dados do Rank de Nível", error);
             }
