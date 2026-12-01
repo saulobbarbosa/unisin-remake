@@ -73,6 +73,29 @@
     color: #ffffffb0;
 }
 
+/* Botão de Refazer Avaliação no Banner */
+.btnProva {
+    align-self: flex-start;
+    width: 11.25rem;
+    height: 2.75rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 0.5rem;
+    border: none;
+    border-radius: 1.125rem;
+    font-weight: bold;
+    font-size: 0.875rem;
+    color: #006bed;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btnProva:hover {
+    transform: scale(1.02);
+}
+
 /* Configuração da parte de baixo do Banner */
 .configParteBaixo {
     display: flex;

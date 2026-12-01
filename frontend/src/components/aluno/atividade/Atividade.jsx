@@ -1,40 +1,68 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import axios from "axios";
 
 import Style from "./atividade.module.css";
 
+const headers = () => ({
+    Authorization: `Bearer ${localStorage.getItem("token")}`
+});
+
 export default function TelaAtividade() {
     const navigate = useNavigate();
     const location = useLocation();
     const dadosState = location?.state || {};
+    const idAtividade = dadosState.idAtividade;
     const { materia } = useParams();
-    const [pergunta, setPergunta] = useState([]);
-    const [respostaSelecionada, setRespostaSelecionada] = useState(null);
-    const [respondida, setRespondida] = useState(false);
+    const [pergunta, setPergunta] = useState(null);
+    const [selecionada, setSelecionada] = useState(null);
+    const [resultado, setResultado] = useState(null);
+    const [erro, setErro] = useState(null);
 
-    useEffect(() => {
-        const carregarAtividade = async () => {
-            try {
-                const response = await axios.get("/dadosJson/atividades.json");
-                const atividade = response.data[materia]?.find(
-                    (item) => item.id === Number(dadosState.idAtividade)
-                );
-                setPergunta(atividade);
-            } catch (error) {
-                console.error("Erro ao carregar dados da atividade", error);
-            }
+    const carregarAtividade = useCallback(async () => {
+        try {
+            setErro(null);
+            const response = await axios.get(`/api/atividades/${idAtividade}`, { headers: headers() });
+            setPergunta(response.data);
+        } catch (error) {
+            console.error("Erro ao carregar atividade", error);
+            setErro(
+                error.response?.data?.erro
+                || error.message
+                || "Erro ao carregar atividade. Tente novamente."
+            );
         }
-        carregarAtividade();
-    }, [materia, dadosState.idAtividade]);
+    }, [idAtividade]);
 
     useEffect(() => {
-        setRespostaSelecionada(null);
-        setRespondida(false);
-    }, [pergunta?.id]);
+        if (idAtividade) {
+            carregarAtividade();
+        } else {
+            setErro("Atividade não selecionada. Volte à trilha e escolha uma atividade.");
+        }
+    }, [idAtividade, carregarAtividade]);
 
-    const acertou = respostaSelecionada !== null &&
-        pergunta?.respostas?.[respostaSelecionada] === pergunta?.correta;
+    const confirmar = async () => {
+        try {
+            setErro(null);
+            const response = await axios.post(`/api/atividades/${idAtividade}/responder`, {
+                id_resposta: selecionada
+            }, { headers: headers() });
+            setResultado(response.data);
+        } catch (error) {
+            console.error("Erro ao responder atividade", error);
+            setErro(
+                error.response?.data?.erro
+                || "Erro ao responder atividade. Tente novamente."
+            );
+        }
+    };
+
+    const alternativas = [...(pergunta?.alternativas || [])]
+        .sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0));
+    const respondida = resultado !== null;
+    const acertou = resultado?.correta === true;
+    const conquistas = resultado?.conquistas || [];
 
     return (
         <div className={Style.containerAtividade}>
@@ -46,39 +74,56 @@ export default function TelaAtividade() {
             <div className={Style.banner}
                 style={{ background: dadosState.background }}
             >
-                <h1>{materia}</h1>
+                <h1>{decodeURIComponent(materia)}</h1>
             </div>
+            {erro && <p>{erro}</p>}
             <div className={Style.containerResponder}>
                 <h1>{pergunta?.pergunta}</h1>
                 <div className={Style.divRespostas}>
-                    {pergunta?.respostas?.map((item, index) => {
-                        const correta = item === pergunta?.correta;
-                        const selecionada = respostaSelecionada === index;
+                    {alternativas.map((alternativa, index) => {
+                        const ehSelecionada = selecionada === alternativa.id_resposta;
                         return (
-                            <button type="button" key={index}
+                            <button type="button" key={alternativa.id_resposta}
                                 disabled={respondida}
                                 className={`
-                                    ${Style.resposta} 
-                                    ${respostaSelecionada === index ? Style.respostaAtiva : ""}
-                                    ${respondida && correta ? Style.respostaCorreta : ""}
-                                    ${respondida && selecionada && !acertou ? Style.respostaErrada : ""}
-                                    ${respondida && !correta && !selecionada ? Style.respostaOpaca : ""}
+                                    ${Style.resposta}
+                                    ${ehSelecionada ? Style.respostaAtiva : ""}
+                                    ${respondida && ehSelecionada && acertou ? Style.respostaCorreta : ""}
+                                    ${respondida && ehSelecionada && !acertou ? Style.respostaErrada : ""}
+                                    ${respondida && !ehSelecionada ? Style.respostaOpaca : ""}
                                 `}
-                                onClick={() => setRespostaSelecionada(index)}
+                                onClick={() => setSelecionada(alternativa.id_resposta)}
                             >
                                 <p>{String.fromCharCode(65 + index)}</p>
-                                <h1>{item}</h1>
+                                <h1>{alternativa.resposta}</h1>
                             </button>
-                        )
+                        );
                     })}
                 </div>
                 <button
-                    disabled={respostaSelecionada === null || respondida}
+                    disabled={selecionada === null || respondida}
                     className={Style.btnConfirmar}
-                    onClick={() => { setRespondida(true) }}
+                    onClick={confirmar}
                 >
                     <p>{respondida ? "Resposta Confirmada" : "Confirmar resposta"}</p>
                 </button>
+                {resultado && (
+                    <div>
+                        <p>Moedas: {resultado.moedas} (recompensa {resultado.recompensa}/penalidade {resultado.penalidade})</p>
+                        {conquistas.length > 0 && (
+                            <div>
+                                <h1>Conquistas</h1>
+                                {conquistas.map((conquista, index) => (
+                                    <p key={index}>
+                                        {typeof conquista === "string"
+                                            ? conquista
+                                            : conquista.nome_conquista || conquista.nome}
+                                    </p>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                )}
             </div>
         </div>
     );

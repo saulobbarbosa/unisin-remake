@@ -1,58 +1,74 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate, useParams, useLocation } from "react-router-dom";
+import React, { useState, useEffect, useCallback } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 
 import Style from "./trilha.module.css";
 
 import ConquistaRecente from "../conquista-recente/ConquistaRecente";
 
+const headers = () => ({
+    Authorization: `Bearer ${localStorage.getItem("token")}`
+});
+
 export default function TelaTrilha() {
     const navigate = useNavigate();
-    const location = useLocation();
     const { materia } = useParams();
-    const idMateria = location.state?.idMateria
     const [atividades, setAtividades] = useState([]);
+    const [concluidasIds, setConcluidasIds] = useState(new Set());
+    const [nivelNome, setNivelNome] = useState(null);
+    const [backgroundAtual, setBackgroundAtual] = useState("linear-gradient(135deg, #006bed, #003b8e)");
+    const [erro, setErro] = useState(null);
 
-    // Estrutura de Dados para pegar um gradient para matérias
-    const [materias, setMaterias] = useState([]);
-
-    // Função para Pegar o Baground Gradient certo
-    const backgroundAtual = materias.find(
-        (item) => item.id === Number(idMateria)
-    )?.gradient ?? "linear-gradient(135deg, #006bed, #003b8e)";
-
-    useEffect(() => {
-        if (!idMateria) {
-            navigate("/aluno/home", { replace: true });
-            return;
-        }
-        // Carregar Dados das Atividades
-        const carregarDados = async () => {
-            try {
-                const response = await axios.get("/dadosJson/atividades.json");
-                const ativ = response.data[materia];
-                if (!ativ) {
-                    console.error("Atividades não encontradas para a Matéria:", materia);
-                    return;
-                }
-                setAtividades(ativ);
-            } catch (error) {
-                console.error("Erro ao carregar dados", error);
+    const carregar = useCallback(async () => {
+        try {
+            setErro(null);
+            const modulosRes = await axios.get("/api/modulos", { headers: headers() });
+            const modulo = modulosRes.data.find(
+                (item) => item.nome === decodeURIComponent(materia)
+            );
+            if (!modulo) {
+                throw new Error("Matéria não encontrada");
             }
-        }
-        // Carregar Matérias
-        const carregarMaterias = async () => {
-            try {
-                const response = await axios.get("/dadosJson/materias.json");
-                setMaterias(response.data);
-            } catch (error) {
-                console.error("Erro ao carregar matérias", error);
-            }
-        }
 
-        carregarDados();
-        carregarMaterias();
-    }, [materia, idMateria, navigate]);
+            const meusRes = await axios.get("/api/modulos/meus", { headers: headers() });
+            const matricula = meusRes.data.find(
+                (item) => item.id_modulo_ensino === modulo.id_modulo_ensino
+            );
+            if (!matricula) {
+                navigate(`/aluno/${materia}/prova`, { replace: true });
+                return;
+            }
+
+            setNivelNome(matricula.nivel_ensino?.nome);
+            setBackgroundAtual(matricula.gradient || modulo.gradient || "linear-gradient(135deg, #006bed, #003b8e)");
+
+            const [ativRes, conclRes] = await Promise.all([
+                axios.get("/api/atividades", {
+                    params: {
+                        id_modulo_ensino: modulo.id_modulo_ensino,
+                        id_nivel_ensino: matricula.id_nivel_ensino
+                    },
+                    headers: headers()
+                }),
+                axios.get("/api/atividades/concluidas", { headers: headers() })
+            ]);
+            setAtividades(ativRes.data);
+            setConcluidasIds(new Set(conclRes.data.map((c) => c.id_atividade)));
+        } catch (error) {
+            console.error("Erro ao carregar trilha", error);
+            setErro(
+                error.response?.data?.erro
+                || error.message
+                || "Erro ao carregar trilha. Tente novamente."
+            );
+        }
+    }, [materia, navigate]);
+
+    useEffect(() => { carregar(); }, [carregar]);
+
+    const total = atividades.length;
+    const done = atividades.filter((a) => concluidasIds.has(a.id_atividade)).length;
+    const pct = total > 0 ? Math.round(done / total * 100) : 0;
 
     return (
         <div className={Style.containerTrilha}>
@@ -61,6 +77,17 @@ export default function TelaTrilha() {
                 <i className="fa-solid fa-arrow-left"></i>
                 <p>Voltar às matérias</p>
             </button>
+            {erro && (
+                <div>
+                    <p>{erro}</p>
+                    <button
+                        className={Style.btnVoltar}
+                        onClick={carregar}
+                    >
+                        <p>Tentar novamente</p>
+                    </button>
+                </div>
+            )}
             {/* Banner da Matéria */}
             <div className={Style.banner}
                 style={{ background: backgroundAtual }}
@@ -68,8 +95,14 @@ export default function TelaTrilha() {
                 <div className={Style.efeitoBanner}></div>
                 <div className={Style.divTexto}>
                     <p className={Style.subTitulo}>Matéria</p>
-                    <h1>{materia}</h1>
-                    <p>Nível 1 • 0% concluído</p>
+                    <h1>{decodeURIComponent(materia)}</h1>
+                    <p>Nível {nivelNome} • {pct}% concluído</p>
+                    <button
+                        className={Style.btnProva}
+                        onClick={() => navigate(`/aluno/${materia}/prova`)}
+                    >
+                        <p>Refazer avaliação</p>
+                    </button>
                 </div>
             </div>
             <div className={Style.configParteBaixo}>
@@ -77,46 +110,46 @@ export default function TelaTrilha() {
                 <div className={Style.divTrilha}>
                     <h1>Trilha de aprendizagem</h1>
                     <div className={Style.trilha}>
-                        {atividades.map((atividade, index) => (
-                            <div key={atividade.id}
-                                className={Style.divAtividade}
-                                style={index % 2 !== 0 ? { marginLeft: "8rem" } : {}}
-                                onClick={() => {
-                                    if(atividade.respondida){
+                        {atividades.map((atividade, index) => {
+                            const concluida = concluidasIds.has(atividade.id_atividade);
+                            return (
+                                <div key={atividade.id_atividade}
+                                    className={Style.divAtividade}
+                                    style={index % 2 !== 0 ? { marginLeft: "8rem" } : {}}
+                                    onClick={() => {
                                         navigate(`/aluno/${materia}/atividade`, {
                                             state: {
-                                                idMateria,
-                                                idAtividade: atividade.id,
+                                                idAtividade: atividade.id_atividade,
                                                 background: backgroundAtual
                                             }
                                         });
-                                    }
-                                }}
-                            >
-                                <div className={`
-                                    ${Style.divIcon} 
-                                    ${atividade.respondida ? Style.divIconAtivado : Style.divIconDesativado}
-                                `}>
-                                    {atividade.respondida ?
-                                        (<i className="fa-solid fa-play"></i>)
-                                        :
-                                        (<i className="fa-solid fa-lock"></i>)
-                                    }
-                                    <div className={Style.numAtividade}>
-                                        <p>{index + 1}</p>
+                                    }}
+                                >
+                                    <div className={`
+                                        ${Style.divIcon}
+                                        ${concluida ? Style.divIconAtivado : Style.divIconDesativado}
+                                    `}>
+                                        {concluida ?
+                                            (<i className="fa-solid fa-play"></i>)
+                                            :
+                                            (<i className="fa-solid fa-lock"></i>)
+                                        }
+                                        <div className={Style.numAtividade}>
+                                            <p>{index + 1}</p>
+                                        </div>
+                                    </div>
+                                    <div className={Style.textoTrilha}>
+                                        <h1>
+                                            {concluida ?
+                                                "Concluída"
+                                                :
+                                                "Disponível agora"
+                                            }
+                                        </h1>
                                     </div>
                                 </div>
-                                <div className={Style.textoTrilha}>
-                                    <h1>
-                                        {atividade.respondida ?
-                                            "Disponível agora"
-                                            :
-                                            "Bloqueada"
-                                        }
-                                    </h1>
-                                </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 </div>
                 {/* Parte das Conquistas */}
