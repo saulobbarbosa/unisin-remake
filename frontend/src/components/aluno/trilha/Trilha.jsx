@@ -112,11 +112,16 @@ export default function TelaTrilha() {
                     <div className={Style.trilha}>
                         {atividades.map((atividade, index) => {
                             const concluida = concluidasIds.has(atividade.id_atividade);
+                            const desbloqueada = index === 0 || concluidasIds.has(atividades[index - 1].id_atividade);
+                            const disponivel = !concluida && desbloqueada;
                             return (
                                 <div key={atividade.id_atividade}
                                     className={Style.divAtividade}
                                     style={index % 2 !== 0 ? { marginLeft: "8rem" } : {}}
                                     onClick={() => {
+                                        if (!concluida && !disponivel) {
+                                            return;
+                                        }
                                         navigate(`/aluno/${materia}/atividade`, {
                                             state: {
                                                 idAtividade: atividade.id_atividade,
@@ -127,9 +132,9 @@ export default function TelaTrilha() {
                                 >
                                     <div className={`
                                         ${Style.divIcon}
-                                        ${concluida ? Style.divIconAtivado : Style.divIconDesativado}
+                                        ${concluida || disponivel ? Style.divIconAtivado : Style.divIconDesativado}
                                     `}>
-                                        {concluida ?
+                                        {concluida || disponivel ?
                                             (<i className="fa-solid fa-play"></i>)
                                             :
                                             (<i className="fa-solid fa-lock"></i>)
@@ -143,7 +148,10 @@ export default function TelaTrilha() {
                                             {concluida ?
                                                 "Concluída"
                                                 :
-                                                "Disponível agora"
+                                                disponivel ?
+                                                    "Disponível agora"
+                                                    :
+                                                    "Bloqueada"
                                             }
                                         </h1>
                                     </div>
