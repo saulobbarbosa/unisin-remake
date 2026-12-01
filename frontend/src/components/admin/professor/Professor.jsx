@@ -99,6 +99,7 @@ export default function TelaEscola() {
             await carregarAtividades();
         } catch (error) {
             console.error("Erro ao salvar atividade:", error);
+            alert(error.response?.data?.erro || "Erro ao salvar atividade.");
             return;
         }
         setFormulario(formularioVazio);
@@ -114,6 +115,7 @@ export default function TelaEscola() {
             );
         } catch (error) {
             console.error("Erro ao remover atividade:", error);
+            alert(error.response?.data?.erro || "Erro ao remover atividade.");
         }
     };
 

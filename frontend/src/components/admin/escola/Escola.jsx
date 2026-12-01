@@ -31,6 +31,7 @@ export default function TelaEscola() {
             setProfessores(professoresEncontrados);
         } catch (error) {
             console.error("Erro ao carregar professores", error);
+            mostrarNotificacao("Erro ao carregar professores", "erro");
         }
     };
 
@@ -255,7 +256,7 @@ export default function TelaEscola() {
                             </div>
                             <div className={Style.divInput}>
                                 <label>Senha</label>
-                                <input type="password" name="senha" required
+                                <input type="password" name="senha" required={professorEditando === null}
                                     placeholder="Digite uma senha"
                                     value={professor.senha}
                                     onChange={capturarValoresInputs}
