@@ -18,11 +18,16 @@ export default function TelaEscola() {
 
     const carregarProfessores = async () => {
         try {
-            const response = await axios.get("/dadosJson/usuarios.json");
+            const response = await axios.get("/api/professores", {
+                headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+            });
 
-            const professoresEncontrados = response.data.filter(
-                usuario => usuario.tipo === "professor"
-            );
+            const professoresEncontrados = response.data.map(p => ({
+                id: p.id_usuario,
+                nome: p.nome,
+                email: p.email,
+                telefone: p.telefone || ""
+            }));
             setProfessores(professoresEncontrados);
         } catch (error) {
             console.error("Erro ao carregar professores", error);
@@ -74,33 +79,36 @@ export default function TelaEscola() {
         setAbrirModal(true);
     };
 
-    const cadastrarProfessor = (e) => {
+    const cadastrarProfessor = async (e) => {
         e.preventDefault();
-        if (professorEditando !== null) {
-            // Editar professor existente
-            setProfessores(prev =>
-                prev.map(prof =>
-                    prof.id === professorEditando ? {
-                        ...prof,
-                        nome: professor.nome,
-                        email: professor.email,
-                        telefone: professor.telefone
-                    }
-                        : prof
-                ) // pesquisei
-            );
-            mostrarNotificacao("Dados do professor atualizados com sucesso!", "aviso");
-        } else {
-            // Cadastrar novo professor
-            const novoProfessor = {
-                id: Date.now(),
-                nome: professor.nome,
-                materia: "Matéria não definida",
-                email: professor.email,
-                telefone: professor.telefone
-            };
-            mostrarNotificacao("Professor cadastrado com sucesso!",);
-            setProfessores(prev => [...prev, novoProfessor]);
+        try {
+            if (professorEditando !== null) {
+                // Editar professor existente
+                await axios.put(`/api/professores/${professorEditando}`, {
+                    nome: professor.nome,
+                    email: professor.email,
+                    telefone: professor.telefone,
+                    senha: professor.senha || undefined
+                }, {
+                    headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+                });
+                mostrarNotificacao("Dados do professor atualizados com sucesso!", "aviso");
+            } else {
+                // Cadastrar novo professor
+                await axios.post("/api/escolas/professores", {
+                    nome: professor.nome,
+                    email: professor.email,
+                    senha: professor.senha,
+                    telefone: professor.telefone
+                }, {
+                    headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+                });
+                mostrarNotificacao("Professor cadastrado com sucesso!",);
+            }
+            await carregarProfessores();
+        } catch (error) {
+            mostrarNotificacao(error.response?.data?.erro || "Erro ao salvar professor.", "erro");
+            return;
         }
         // Limpar formulário
         setProfessor({
@@ -113,9 +121,16 @@ export default function TelaEscola() {
         setAbrirModal(false);
     };
 
-    const removerProfessor = (id) => {
-        setProfessores(prev => prev.filter(prof => prof.id !== id));
-        mostrarNotificacao("Professor removido com sucesso!", "erro");
+    const removerProfessor = async (id) => {
+        try {
+            await axios.delete(`/api/professores/${id}`, {
+                headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+            });
+            setProfessores(prev => prev.filter(prof => prof.id !== id));
+            mostrarNotificacao("Professor removido com sucesso!", "erro");
+        } catch (error) {
+            mostrarNotificacao(error.response?.data?.erro || "Erro ao remover professor.", "erro");
+        }
     };
 
     return (
