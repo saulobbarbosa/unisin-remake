@@ -295,3 +295,61 @@ test('delete de professor sem atividade remove, com atividade retorna 409', asyn
     .set('Authorization', `Bearer ${professor.token}`);
   expect(professorProibido.status).toBe(403);
 });
+
+test('aluno não acessa GET /professores nem GET /professores/:id', async () => {
+  const lista = await request(app)
+    .get('/api/professores')
+    .set('Authorization', `Bearer ${aluno.token}`);
+  expect(lista.status).toBe(403);
+
+  const porId = await request(app)
+    .get(`/api/professores/${professor.usuario.id_usuario}`)
+    .set('Authorization', `Bearer ${aluno.token}`);
+  expect(porId.status).toBe(403);
+});
+
+test('professor lista só o próprio perfil e só consulta o próprio id', async () => {
+  const lista = await request(app)
+    .get('/api/professores')
+    .set('Authorization', `Bearer ${professor.token}`);
+  expect(lista.status).toBe(200);
+  expect(lista.body).toHaveLength(1);
+  expect(lista.body[0].id_usuario).toBe(professor.usuario.id_usuario);
+
+  const proprio = await request(app)
+    .get(`/api/professores/${professor.usuario.id_usuario}`)
+    .set('Authorization', `Bearer ${professor.token}`);
+  expect(proprio.status).toBe(200);
+
+  const todos = await request(app)
+    .get('/api/professores')
+    .set('Authorization', `Bearer ${tokenAdmin}`);
+  const idOutra = todos.body.find((p) => p.email === 'prof-outra@teste.com').id_usuario;
+  const outro = await request(app)
+    .get(`/api/professores/${idOutra}`)
+    .set('Authorization', `Bearer ${professor.token}`);
+  expect(outro.status).toBe(403);
+});
+
+test('professor remove o próprio perfil sem atividade (self-delete)', async () => {
+  const criado = await request(app)
+    .post('/api/escolas/professores')
+    .set('Authorization', `Bearer ${escola.token}`)
+    .send({ nome: 'Professor Auto', email: 'prof-auto@teste.com', senha: 'senha123' });
+  expect(criado.status).toBe(201);
+  const idAuto = criado.body.id_usuario;
+  const auto = (await login('prof-auto@teste.com', 'senha123')).body;
+
+  const removido = await request(app)
+    .delete(`/api/professores/${idAuto}`)
+    .set('Authorization', `Bearer ${auto.token}`);
+  expect(removido.status).toBe(200);
+});
+
+test('PUT professor com senha vazia retorna 400', async () => {
+  const resposta = await request(app)
+    .put(`/api/professores/${professor.usuario.id_usuario}`)
+    .set('Authorization', `Bearer ${escola.token}`)
+    .send({ senha: '' });
+  expect(resposta.status).toBe(400);
+});

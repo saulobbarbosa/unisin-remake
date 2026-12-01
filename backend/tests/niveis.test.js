@@ -30,3 +30,8 @@ test('GET /niveis lista os 3 niveis seed', async () => {
   expect(r.status).toBe(200);
   expect(r.body.map(n => n.nome)).toEqual(['Fundamental I','Fundamental II','Ensino Médio']);
 });
+
+test('GET /niveis sem auth retorna 401', async () => {
+  const r = await request(app).get('/api/niveis');
+  expect(r.status).toBe(401);
+});

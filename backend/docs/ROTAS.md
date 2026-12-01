@@ -318,7 +318,7 @@ Output:
 ```text
 /api/professores GET:
 
-Permissão: usuário autenticado
+Permissão: o próprio professor, a escola do professor ou administrador
 
 INPUT:
 
@@ -345,7 +345,7 @@ Output:
 ```text
 /api/professores/:id GET:
 
-Permissão: usuário autenticado
+Permissão: o próprio professor, a escola do professor ou administrador
 
 INPUT:
 
@@ -400,7 +400,7 @@ Output:
 }
 ```
 
-`GET /api/professores` filtra pela escola do solicitante quando o token é de `escola`; outros tipos veem todos os professores.
+`GET /api/professores` filtra pela escola do solicitante quando o token é de `escola` e retorna só o próprio perfil quando o token é de `professor`; `administrador` vê todos. `aluno` recebe 403.
 
 ```text
 /api/professores/:id DELETE:
@@ -515,7 +515,7 @@ Output:
         "nome": "Matemática",
         "icone": "calculator",
         "background": "#006bed",
-        "gradient": "linear-gradient(135deg, #006bed, #60a5fa)"
+        "gradient": "linear-gradient(135deg, #006bed, #003b8e)"
     },
     "total_respostas": 0,
     "id_professor": 11,
@@ -576,7 +576,7 @@ Output:
             "nome": "Matemática",
             "icone": "calculator",
             "background": "#006bed",
-            "gradient": "linear-gradient(135deg, #006bed, #60a5fa)"
+            "gradient": "linear-gradient(135deg, #006bed, #003b8e)"
         },
         "total_respostas": 3,
         "id_professor": 11,
@@ -663,7 +663,7 @@ Output:
         "nome": "Matemática",
         "icone": "calculator",
         "background": "#006bed",
-        "gradient": "linear-gradient(135deg, #006bed, #60a5fa)"
+        "gradient": "linear-gradient(135deg, #006bed, #003b8e)"
     },
     "total_respostas": 3,
     "id_professor": 11,
@@ -732,7 +732,7 @@ Output:
         "nome": "Matemática",
         "icone": "calculator",
         "background": "#006bed",
-        "gradient": "linear-gradient(135deg, #006bed, #60a5fa)"
+        "gradient": "linear-gradient(135deg, #006bed, #003b8e)"
     },
     "total_respostas": 3,
     "id_professor": 11,
@@ -789,7 +789,7 @@ Output:
         "nome": "Matemática",
         "icone": "calculator",
         "background": "#006bed",
-        "gradient": "linear-gradient(135deg, #006bed, #60a5fa)"
+        "gradient": "linear-gradient(135deg, #006bed, #003b8e)"
     },
     "total_respostas": 3,
     "id_professor": 11,
@@ -834,7 +834,7 @@ Output:
 }
 ```
 
-Atividade com conclusões de alunos retorna `409 "Atividade possui respostas e não pode ser removida"`.
+Atividade com conclusões de alunos retorna `409 "Atividade possui conclusoes"`.
 
 ```text
 /api/atividades/:id/responder POST:
@@ -899,7 +899,7 @@ Output:
                 "nome": "Matemática",
                 "icone": "calculator",
                 "background": "#006bed",
-                "gradient": "linear-gradient(135deg, #006bed, #60a5fa)"
+                "gradient": "linear-gradient(135deg, #006bed, #003b8e)"
             },
             "total_respostas": 0,
             "id_professor": 11,
@@ -1124,7 +1124,7 @@ Output:
             "nome": "Matemática",
             "icone": "calculator",
             "background": "#006bed",
-            "gradient": "linear-gradient(135deg, #006bed, #60a5fa)"
+            "gradient": "linear-gradient(135deg, #006bed, #003b8e)"
         },
         "total_respostas": 0,
         "id_professor": 11,
@@ -1213,7 +1213,7 @@ Output:
             "nome": "Matemática",
             "icone": "calculator",
             "background": "#006bed",
-            "gradient": "linear-gradient(135deg, #006bed, #60a5fa)"
+            "gradient": "linear-gradient(135deg, #006bed, #003b8e)"
         },
         "total_respostas": 0,
         "id_professor": 11,
@@ -1708,7 +1708,7 @@ Output:
         "nome": "Matemática",
         "icone": "calculator",
         "background": "#006bed",
-        "gradient": "linear-gradient(135deg, #006bed, #60a5fa)",
+        "gradient": "linear-gradient(135deg, #006bed, #003b8e)",
         "niveis": [
             {
                 "id_nivel_ensino": 1,
@@ -1737,7 +1737,7 @@ Output:
         "nome": "Matemática",
         "icone": "calculator",
         "background": "#006bed",
-        "gradient": "linear-gradient(135deg, #006bed, #60a5fa)",
+        "gradient": "linear-gradient(135deg, #006bed, #003b8e)",
         "id_nivel_ensino": 1,
         "nivel_ensino": {
             "id_nivel_ensino": 1,
@@ -1767,7 +1767,7 @@ Output:
     "nome": "Matemática",
     "icone": "calculator",
     "background": "#006bed",
-    "gradient": "linear-gradient(135deg, #006bed, #60a5fa)",
+    "gradient": "linear-gradient(135deg, #006bed, #003b8e)",
     "niveis": [
         {
             "id_nivel_ensino": 1,
@@ -1802,7 +1802,7 @@ INPUT:
     "nome": "Matemática",
     "icone": "calculator",
     "background": "#006bed",
-    "gradient": "linear-gradient(135deg, #006bed, #60a5fa)"
+    "gradient": "linear-gradient(135deg, #006bed, #003b8e)"
 }
 
 Output:
@@ -1812,7 +1812,7 @@ Output:
     "nome": "Matemática",
     "icone": "calculator",
     "background": "#006bed",
-    "gradient": "linear-gradient(135deg, #006bed, #60a5fa)"
+    "gradient": "linear-gradient(135deg, #006bed, #003b8e)"
 }
 ```
 
@@ -1828,7 +1828,7 @@ INPUT:
     "nome": "Matemática e Lógica",
     "icone": "calculator",
     "background": "#006bed",
-    "gradient": "linear-gradient(135deg, #006bed, #60a5fa)"
+    "gradient": "linear-gradient(135deg, #006bed, #003b8e)"
 }
 
 Output:
@@ -1838,7 +1838,7 @@ Output:
     "nome": "Matemática e Lógica",
     "icone": "calculator",
     "background": "#006bed",
-    "gradient": "linear-gradient(135deg, #006bed, #60a5fa)"
+    "gradient": "linear-gradient(135deg, #006bed, #003b8e)"
 }
 ```
 
@@ -2200,7 +2200,7 @@ pvp:partida_iniciada:
             "nome": "Matemática",
             "icone": "calculator",
             "background": "#006bed",
-            "gradient": "linear-gradient(135deg, #006bed, #60a5fa)"
+            "gradient": "linear-gradient(135deg, #006bed, #003b8e)"
         },
         "total_respostas": 0,
         "id_professor": 11,
@@ -2273,7 +2273,7 @@ pvp:pergunta:
             "nome": "Matemática",
             "icone": "calculator",
             "background": "#006bed",
-            "gradient": "linear-gradient(135deg, #006bed, #60a5fa)"
+            "gradient": "linear-gradient(135deg, #006bed, #003b8e)"
         },
         "total_respostas": 0,
         "id_professor": 11,

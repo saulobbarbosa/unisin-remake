@@ -20,7 +20,12 @@ async function up(queryInterface) {
     });
   }
 
-  await queryInterface.bulkInsert('modulo_ensino', MATERIAS);
+  const [existentes] = await queryInterface.sequelize.query('SELECT nome FROM modulo_ensino');
+  const nomesExistentes = new Set(existentes.map((linha) => linha.nome));
+  const novas = MATERIAS.filter((materia) => !nomesExistentes.has(materia.nome));
+  if (novas.length > 0) {
+    await queryInterface.bulkInsert('modulo_ensino', novas);
+  }
 }
 
 async function down(queryInterface, Sequelize) {

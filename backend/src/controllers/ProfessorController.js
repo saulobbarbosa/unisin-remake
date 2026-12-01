@@ -13,7 +13,7 @@ async function listar(req, res) {
 
 async function buscar(req, res) {
   try {
-    const professor = await ProfessorService.buscarPorId(Number(req.params.id));
+    const professor = await ProfessorService.buscarPorId(Number(req.params.id), req.usuario);
     return res.json(professor);
   } catch (erro) {
     return responderErro(res, erro);

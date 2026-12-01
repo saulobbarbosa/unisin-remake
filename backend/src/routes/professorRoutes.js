@@ -5,8 +5,8 @@ const permitir = require('../middlewares/permissionMiddleware');
 
 const router = express.Router();
 
-router.get('/', authMiddleware, ProfessorController.listar);
-router.get('/:id', authMiddleware, ProfessorController.buscar);
+router.get('/', authMiddleware, permitir('professor', 'escola', 'administrador'), ProfessorController.listar);
+router.get('/:id', authMiddleware, permitir('professor', 'escola', 'administrador'), ProfessorController.buscar);
 router.put(
   '/:id',
   authMiddleware,

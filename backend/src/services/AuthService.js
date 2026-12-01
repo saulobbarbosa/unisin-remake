@@ -28,6 +28,14 @@ function semSenha(usuario) {
 async function criarUsuarioComPerfil(dados, criarPerfil) {
   exigir(dados, ['nome', 'email', 'senha']);
 
+  if (dados.telefone !== undefined && dados.telefone !== null && String(dados.telefone).length > 20) {
+    throw criarErro('Telefone inválido', 400);
+  }
+
+  if (dados.dt_nasc !== undefined && dados.dt_nasc !== null && dados.dt_nasc !== '' && Number.isNaN(Date.parse(dados.dt_nasc))) {
+    throw criarErro('Data de nascimento inválida', 400);
+  }
+
   const existente = await Usuario.scope('comSenha').findOne({
     where: { email: dados.email }
   });

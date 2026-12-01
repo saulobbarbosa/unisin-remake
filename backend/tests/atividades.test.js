@@ -231,12 +231,13 @@ test('atividade cadastra sem nome_atividade e com modulo, e total_respostas cres
   expect(typeof lista.body.find(a => a.id_atividade === r.body.id_atividade).total_respostas).toBe('number');
   const tudo = await request(app).get(`/api/atividades`).set('Authorization', `Bearer ${tokenProfessor}`);
   const itemConcluido = tudo.body.find(a => a.id_atividade === idAtividade);
-  expect(itemConcluido && itemConcluido.total_respostas >= 1).toBe(true);
+  expect(itemConcluido && itemConcluido.total_respostas).toBe(1);
 });
 
 test('DELETE atividade com Conclusao retorna 409, sem Conclusao apaga', async () => {
   const com = await request(app).delete(`/api/atividades/${idAtividade}`).set('Authorization', `Bearer ${tokenProfessor}`);
   expect(com.status).toBe(409); // idAtividade ja foi concluida no teste anterior
+  expect(com.body.erro).toBe('Atividade possui conclusoes');
   const nova = await request(app).post('/api/atividades').set('Authorization', `Bearer ${tokenProfessor}`).send(atividadeBase);
   const sem = await request(app).delete(`/api/atividades/${nova.body.id_atividade}`).set('Authorization', `Bearer ${tokenProfessor}`);
   expect(sem.status).toBe(200);

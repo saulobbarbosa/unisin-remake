@@ -140,20 +140,20 @@ async function atualizar(id_modulo_ensino, dados) {
   const modulo = await ModuloEnsino.findByPk(id_modulo_ensino);
   if (!modulo) throw criarErro('Módulo não encontrado', 404);
 
+  const alteracoes = {};
   if (dados.nome !== undefined) {
     if (!dados.nome) throw criarErro('Campo obrigatório: nome');
     const existente = await ModuloEnsino.findOne({ where: { nome: dados.nome } });
     if (existente && existente.id_modulo_ensino !== id_modulo_ensino) {
       throw criarErro('Já existe um módulo com esse nome', 409);
     }
-    await modulo.update({ nome: dados.nome });
+    alteracoes.nome = dados.nome;
   }
 
-  const aparencia = {};
   for (const campo of ['icone', 'background', 'gradient']) {
-    if (dados[campo] !== undefined) aparencia[campo] = dados[campo];
+    if (dados[campo] !== undefined) alteracoes[campo] = dados[campo];
   }
-  if (Object.keys(aparencia).length) await modulo.update(aparcencia);
+  if (Object.keys(alteracoes).length) await modulo.update(alteracoes);
 
   return {
     id_modulo_ensino: modulo.id_modulo_ensino,

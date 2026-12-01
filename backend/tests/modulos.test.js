@@ -149,6 +149,22 @@ test('administrador edita o nome do módulo', async () => {
   expect(resposta.body.nome).toBe('Frações e Decimais');
 });
 
+test('PUT de aparência do módulo persiste via GET /modulos/:id', async () => {
+  const atualizado = await request(app)
+    .put(`/api/modulos/${idModulo}`)
+    .set('Authorization', `Bearer ${tokenAdmin}`)
+    .send({ icone: 'star', background: '#111111', gradient: 'linear-gradient(135deg, #111111, #222222)' });
+  expect(atualizado.status).toBe(200);
+
+  const detalhe = await request(app)
+    .get(`/api/modulos/${idModulo}`)
+    .set('Authorization', `Bearer ${tokenAdmin}`);
+  expect(detalhe.status).toBe(200);
+  expect(detalhe.body.icone).toBe('star');
+  expect(detalhe.body.background).toBe('#111111');
+  expect(detalhe.body.gradient).toBe('linear-gradient(135deg, #111111, #222222)');
+});
+
 test('calcula o nível médio dos módulos nas rotas de aluno e usuário', async () => {
   const outro = await request(app)
     .post('/api/modulos')

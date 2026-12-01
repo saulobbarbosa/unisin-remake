@@ -25,6 +25,10 @@ async function listar(solicitante) {
     const escola = await Escola.findOne({ where: { id_usuario: solicitante.id_usuario } });
     if (!escola) throw criarErro('Escola não encontrada', 404);
     where.id_escola = escola.id_escola;
+  } else if (solicitante && solicitante.tipo === 'professor') {
+    where.id_usuario = solicitante.id_usuario;
+  } else if (!solicitante || solicitante.tipo !== 'administrador') {
+    throw criarErro('Acesso negado', 403);
   }
   const professores = await Professor.findAll({
     where,
@@ -34,9 +38,27 @@ async function listar(solicitante) {
   return professores.map(formatar);
 }
 
-async function buscarPorId(id_usuario) {
+async function buscarPorId(id_usuario, solicitante) {
   const professor = await Professor.findByPk(id_usuario, { include: incluir });
   if (!professor) throw criarErro('Professor não encontrado', 404);
+
+  if (solicitante) {
+    if (solicitante.tipo === 'professor' && solicitante.id_usuario !== id_usuario) {
+      throw criarErro('Professor só pode consultar o próprio perfil', 403);
+    }
+
+    if (solicitante.tipo === 'escola') {
+      const escola = await Escola.findOne({ where: { id_usuario: solicitante.id_usuario } });
+      if (!escola || escola.id_escola !== professor.id_escola) {
+        throw criarErro('Professor não pertence à escola', 403);
+      }
+    }
+
+    if (!['professor', 'escola', 'administrador'].includes(solicitante.tipo)) {
+      throw criarErro('Acesso negado', 403);
+    }
+  }
+
   return formatar(professor);
 }
 
@@ -60,7 +82,18 @@ async function atualizar(id_usuario, dados, solicitante) {
     if (dados[campo] !== undefined) alteracoes[campo] = dados[campo];
   }
   if (dados.senha !== undefined) {
+    if (typeof dados.senha !== 'string' || !dados.senha) {
+      throw criarErro('Campo inválido: senha', 400);
+    }
     alteracoes.senha = await bcrypt.hash(dados.senha, process.env.NODE_ENV === 'test' ? 4 : 10);
+  }
+
+  if (dados.telefone !== undefined && dados.telefone !== null && String(dados.telefone).length > 20) {
+    throw criarErro('Telefone inválido', 400);
+  }
+
+  if (dados.dt_nasc !== undefined && dados.dt_nasc !== null && dados.dt_nasc !== '' && Number.isNaN(Date.parse(dados.dt_nasc))) {
+    throw criarErro('Data de nascimento inválida', 400);
   }
 
   if (alteracoes.email) {

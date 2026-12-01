@@ -304,7 +304,7 @@ async function remover(id_atividade, id_professor) {
   }
 
   const conclusoes = await AlunoAtividade.count({ where: { id_atividade } });
-  if (conclusoes > 0) throw criarErro('Atividade possui respostas e não pode ser removida', 409);
+  if (conclusoes > 0) throw criarErro('Atividade possui conclusoes', 409);
 
   const removida = atividade.get({ plain: true });
   await atividade.destroy();
