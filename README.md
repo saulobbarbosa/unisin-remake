@@ -1,208 +1,97 @@
-# Unisin Remake — Backend
+# Unisin Remake
 
-Backend da plataforma de ensino gamificada, construído com Node.js, Express, Sequelize e SQLite. A camada de banco usa Sequelize e variáveis de ambiente, permitindo trocar para MySQL sem alterar as regras de negócio.
+Plataforma de ensino gamificada: alunos fazem prova de nível por matéria, avançam numa trilha de atividades sequencial, ganham moedas, conquistas e disputam PvP em tempo real. Professores criam atividades, escolas e administradores gerenciam a plataforma.
 
-## Tecnologias
+Monorepo com três partes:
 
-- Node.js
-- Express
-- Sequelize
-- SQLite (padrão) ou MySQL
-- JWT
-- Bcrypt
-- Socket.IO
-- Jest e Supertest
-
-## Requisitos
-
-- Node.js 18 ou superior
-- npm
-
-## Instalação
-
-O backend fica na pasta `backend/`. Execute os comandos a partir dela:
-
-```bash
-cd backend
-npm install
+```text
+backend/    API Express + Sequelize (branch backend)
+frontend/   web app React CRA (branch frontend)
+realtime/   servidor Socket.IO do PvP usado pela UI (branch frontend)
 ```
 
-Crie o arquivo `.env` a partir do exemplo:
+## Stack
 
-```bash
-cp .env.example .env
-```
+- **Backend**: Node.js 18+, Express, Sequelize (SQLite por padrão, MySQL opcional), JWT, Bcrypt, Socket.IO, Jest + Supertest.
+- **Frontend**: React 19 via Create React App, axios, SweetAlert2, socket.io-client. Sem testes funcionais (suíte CRA legada).
 
-No Windows PowerShell:
+## Como rodar a stack
+
+As portas colidem por padrão (API e CRA usam 3000). Rode a API em **5000** — o CRA faz proxy de `/api` para `localhost:5000` e o `realtime/` busca questões em `http://localhost:3000/dadosJson/pvp.json` e permite origem `http://localhost:3000`.
 
 ```powershell
-Copy-Item .env.example .env
+# 1) API (backend/)
+cd backend
+$env:PORT=5000; npm start
 ```
 
-Ajuste o segredo do JWT e as credenciais do administrador antes de usar em produção.
+```powershell
+# 2) Frontend CRA (frontend/)
+cd frontend; npm start
 
-## Banco de dados
-
-O projeto usa SQLite por padrão:
-
-```env
-DB_DIALECT=sqlite
-DB_STORAGE=./database/database.sqlite
+# 3) Servidor de PvP usado pela UI (realtime/) — sem script npm
+cd realtime; node server.js
 ```
 
-Para MySQL:
-
-```env
-DB_DIALECT=mysql
-DB_HOST=localhost
-DB_PORT=3306
-DB_NAME=plataforma_ensino
-DB_USER=root
-DB_PASSWORD=
-```
-
-Execute as migrations:
+**Backend** (`backend/`, comandos a partir dela):
 
 ```bash
-npm run db:migrate
+npm install
+cp .env.example .env        # Copy-Item .env.example .env no PowerShell
+npm run db:migrate          # opcional: o servidor migra ao iniciar
+npm run db:seed             # admin inicial a partir dos ADMIN_* do .env
+npm test                    # suite completa (SQLite em memória)
+npm run dev                 # desenvolvimento com reinício automático
 ```
 
-Crie o primeiro administrador com os dados de `ADMIN_*` do `.env`:
+Banco: SQLite por padrão (`DB_DIALECT=sqlite`); para MySQL ajuste `DB_HOST`, `DB_NAME`, `DB_USER` e `DB_PASSWORD` no `.env` (`src/config/env.js` lê só `backend/.env`).
 
-```bash
-npm run db:seed
-```
+**Frontend** (`frontend/`): `npm start`, `npm run build`. Rotas ficam em `src/App.jsx`; componentes chamam `/api/...` com token em `localStorage`.
 
-## Execução
-
-```bash
-npm start
-```
-
-Modo de desenvolvimento com reinício automático:
-
-```bash
-npm run dev
-```
-
-O servidor inicia em `http://localhost:3000`. As rotas usam o prefixo `/api`.
-
-## Testes
-
-```bash
-npm test
-```
-
-Os testes usam um banco SQLite em memória, separado do banco de desenvolvimento.
+**Frontend (PvP de tela)**: `realtime/server.js` (`node server.js`) — não autenticado, eventos próprios; o PvP autenticado em tempo real também existe no backend (`src/socket.js`, coberto por testes).
 
 ## Autenticação
 
-Faça login em `POST /api/auth/login` e envie o token nas rotas protegidas:
-
-```text
-Authorization: Bearer <token>
+```bash
+POST /api/auth/login   # { email, senha }
 ```
 
-Perfis disponíveis: `aluno`, `professor`, `escola` e `administrador`.
+Resposta: `{ token, usuario: { id_usuario, nome, email, tipo } }`. Rotas protegidas usam `Authorization: Bearer <token>`. Perfis: `aluno`, `professor`, `escola`, `administrador` (só `aluno` usa o PvP).
 
-## Estrutura
+## Prova por matéria e trilha
 
-A estrutura abaixo fica dentro de `backend/`.
-
-```text
-src/
-├── config/        configuração de banco, JWT e regras centralizadas
-├── models/        tabelas e associações do Sequelize
-├── services/      regras de negócio
-├── controllers/   entrada e saída HTTP
-├── routes/        endpoints e permissões
-├── middlewares/   autenticação e autorização
-├── app.js         aplicação Express
-├── server.js      servidor HTTP + Socket.IO
-└── socket.js      eventos em tempo real do PvP
-
-database/
-├── migrations/    criação e evolução das tabelas
-├── migrate.js     executor de migrations
-└── seed.js        criação do administrador inicial
-
-docs/ROTAS.md      documentação completa das rotas
-public/auditoria/  painel administrativo da auditoria
-scripts/           ferramentas de demonstração
-tests/             testes de integração com Jest e Supertest
-```
-
-## Regras configuráveis
-
-Os valores de recompensa, penalidade e avaliação ficam em `src/config/business.js` e podem ser ajustados pelo `.env`:
-
-```env
-RECOMPENSA_ATIVIDADE=10
-PENALIDADE_ATIVIDADE=15
-RECOMPENSA_PVP=20
-
-AVALIACAO_QUANTIDADE_QUESTOES=10
-AVALIACAO_LIMITE_NIVEL_2=50
-AVALIACAO_LIMITE_NIVEL_3=80
-
-PVP_QUANTIDADE_QUESTOES=5
-```
+- `GET /api/modulos` lista as 9 matérias (ícone, cor, gradiente).
+- `POST /api/avaliacoes/iniciar` com `{ id_modulo_ensino }` sorteia 10 questões da matéria; `POST /api/avaliacoes/finalizar` com `{ id_modulo_ensino, respostas }` grava a matrícula `aluno_has_modulo_ensino` com o nível (`em_andamento`). O alvo guardado no servidor é autoridade: omitir ou divergir do `id_modulo_ensino` no finalizar retorna 400. Reprova? Refazer a prova sobrescreve a matrícula da matéria e mantém as conclusões de atividades.
+- A trilha (`GET /api/atividades?id_modulo_ensino=&id_nivel_ensino=`) é sequencial no frontend: só a primeira atividade é liberada; cada uma desbloqueia a próxima ao ser concluída (`GET /api/atividades/concluidas`).
+- Seed `016` cria a conta de sistema + 108 atividades (9 matérias × 3 níveis × 4 questões), alternando a posição da alternativa correta. Fora de produção a seed é ignorada.
+- Valores de prova, recompensas e penalidades ficam em `backend/src/config/business.js` (`AVALIACAO_QUANTIDADE_QUESTOES=10`, limites de nível 50/80) e podem ser sobrescritos pelo `.env`.
 
 ## Ranking
 
-`GET /api/ranking` retorna os 5 primeiros alunos e também o aluno autenticado, com a posição real no ranking. A ordenação usa `moedas` em ordem decrescente, depois `vitorias_pvp` e `id_usuario` como desempate.
-
-Formato:
-
-```json
-[
-  { "posicao": 1, "nome": "João" },
-  { "posicao": 2, "nome": "Maria" },
-  { "posicao": 3, "nome": "Pedro" },
-  { "posicao": 4, "nome": "Ana" },
-  { "posicao": 5, "nome": "Lucas" },
-  { "posicao": 730, "nome": "Nome do meu usuario" }
-]
-```
-
-## PvP em tempo real
-
-O PvP usa Socket.IO. O cliente conecta com o token JWT:
-
-```js
-const socket = io('http://localhost:3000', {
-  auth: { token }
-});
-```
-
-Convites, aceite e recusa usam as rotas REST documentadas em `docs/ROTAS.md`. Durante a partida, o cliente envia as respostas pelo evento `pvp:responder`; o servidor valida, calcula a pontuação e envia `pvp:resultado`.
-
-Partidas e avaliações ficam em memória. Se o processo do servidor for encerrado, esses dados temporários são perdidos. Apenas moedas, vitórias, conquistas, compras e progresso são persistidos.
+`GET /api/ranking/moedas` e `GET /api/ranking/nivel` retornam array puro: top 5 + o aluno autenticado (com posição real). Ordenação decrescente por `moedas` (ou média dos níveis dos módulos), desempate por `id_usuario`.
 
 ## Auditoria
 
-Operações sensíveis são gravadas em uma cadeia de blocos. Cada bloco guarda data e hora, usuário responsável, ação, entidade afetada, detalhes, hash do bloco anterior e hash atual gerado com SHA-256. O primeiro bloco usa 64 zeros como hash anterior.
+Operações sensíveis são gravadas numa cadeia de blocos SHA-256 (hash do bloco anterior + atual). Consulta e verificação exigem administrador; painel estático em `/auditoria` (mesmo login da API). `npm run auditoria:adulterar -- <id>` corrompe um bloco de propósito para demonstração.
 
-Operações registradas:
+Áreas auditadas incluem atividades, usuários, professores, escolas e compras.
 
-- atividades: criação, edição e desativação;
-- usuários: cadastro de aluno, cadastro de administrador e edição do aluno;
-- professores: criação e edição;
-- escolas: cadastro;
-- loja: compra de item.
+## Estrutura
 
-A consulta e a verificação exigem perfil de administrador. A interface fica em `http://localhost:3000/auditoria`, com login usando o mesmo e-mail e senha da API.
+```text
+backend/
+├── src/                 config, models, services, controllers, routes, middlewares, app.js, server.js, socket.js
+├── database/            migrations (001–016), migrate.js, seed.js
+├── docs/ROTAS.md        contrato completo das rotas
+├── public/auditoria/    painel de auditoria
+├── scripts/             demonstração de adulteração
+└── tests/               jest + supertest
 
-Para verificar a integridade, a tela percorre todos os blocos e recalcula os hashes. Qualquer alteração direta no banco sem recálculo faz o bloco ser marcado como inválido.
+frontend/
+├── src/                 App.jsx, components/, services/socket.js
+├── public/dadosJson/    mocks estáticos de telas legadas (atividades, materias, loja, usuarios, ...)
+└── package.json         scripts CRA (start/build/test); proxy /api → localhost:5000
 
-Demonstração de adulteração:
-
-```bash
-npm run auditoria:adulterar -- 1
+realtime/
+└── server.js            PvP da UI (Socket.IO, porta 3001)
 ```
-
-O comando altera os detalhes do bloco indicado e mantém o hash antigo. Depois, abra `/auditoria` e clique em "Verificar integridade" para ver o bloco comprometido. Não existe endpoint de adulteração; a alteração é feita apenas pelo script local.
-
-## Documentação das rotas
-
-Todas as rotas estão documentadas em [`backend/docs/ROTAS.md`](backend/docs/ROTAS.md), incluindo exemplos de entrada e saída e os eventos Socket.IO do PvP.
