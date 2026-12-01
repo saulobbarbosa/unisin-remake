@@ -163,8 +163,9 @@ test('lista atividades, consulta como professor e edita alternativas', async () 
     .get('/api/atividades?id_nivel_ensino=1')
     .set('Authorization', `Bearer ${aluno.token}`);
   expect(lista.status).toBe(200);
-  expect(lista.body).toHaveLength(1);
-  expect(lista.body[0].alternativas[0].validade).toBeUndefined();
+  const encontrada = lista.body.find((a) => a.id_atividade === idAtividade);
+  expect(encontrada).toBeTruthy();
+  expect(encontrada.alternativas[0].validade).toBeUndefined();
 
   const comoProfessor = await request(app)
     .get(`/api/atividades/${idAtividade}`)

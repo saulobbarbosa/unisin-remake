@@ -182,8 +182,15 @@ test('partida sincroniza perguntas, valida respostas e recompensa o vencedor', a
     .send({});
 
   expect(aceite.status).toBe(200);
-  expect(aceite.body.questaoAtual.id_atividade).toBe(idAtividade);
   expect(aceite.body.questaoAtual.alternativas[0].validade).toBeUndefined();
+
+  // Sorteio global pode cair numa atividade do seed (016); resolve respostas da questão sorteada.
+  idAtividade = aceite.body.questaoAtual.id_atividade;
+  const alternativasSorteadas = await Resposta.findAll({
+    where: { atividade_id_atividade: idAtividade }
+  });
+  idCorreta = alternativasSorteadas.find((alternativa) => alternativa.validade).id_resposta;
+  idErrada = alternativasSorteadas.find((alternativa) => !alternativa.validade).id_resposta;
 
   const [partidaA, partidaB] = await Promise.all([inicioA, inicioB]);
   expect(partidaA.id_partida).toBe(aceite.body.id_partida);
