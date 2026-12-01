@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 
 import axios from "axios";
 
@@ -16,7 +16,13 @@ export default function TelaEscola() {
         telefone: ""
     });
 
-    const carregarProfessores = async () => {
+    const mostrarNotificacao = useCallback((mensagem, tipo = "sucesso") => {
+        setNotificacao({
+            mensagem, tipo
+        });
+    }, []);
+
+    const carregarProfessores = useCallback(async () => {
         try {
             const response = await axios.get("/api/professores", {
                 headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
@@ -33,17 +39,11 @@ export default function TelaEscola() {
             console.error("Erro ao carregar professores", error);
             mostrarNotificacao("Erro ao carregar professores", "erro");
         }
-    };
+    }, [mostrarNotificacao]);
 
     useEffect(() => {
         carregarProfessores();
-    }, []);
-
-    const mostrarNotificacao = (mensagem, tipo = "sucesso") => {
-        setNotificacao({
-            mensagem, tipo
-        });
-    };
+    }, [carregarProfessores]);
 
     useEffect(() => {
         if (!notificacao) return;
