@@ -14,7 +14,8 @@ async function finalizar(req, res) {
   try {
     const resultado = await AvaliacaoService.finalizar(
       req.usuario.id_usuario,
-      req.body.respostas
+      req.body.respostas,
+      req.body?.id_modulo_ensino ?? null
     );
     return res.json(resultado);
   } catch (erro) {

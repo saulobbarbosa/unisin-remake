@@ -191,3 +191,56 @@ test('iniciar com modulo inexistente retorna 404', async () => {
     .set('Authorization', `Bearer ${tokenAluno}`).send({ id_modulo_ensino: 999999 });
   expect(r.status).toBe(404);
 });
+test('finalizar por modulo cria matricula com nivel definido', async () => {
+  const inicio = await request(app).post('/api/avaliacoes/iniciar')
+    .set('Authorization', `Bearer ${tokenAluno}`).send({ id_modulo_ensino: idModuloAv });
+  const respostas = await responderTodas(inicio.body.questoes, true);
+  const r = await request(app).post('/api/avaliacoes/finalizar')
+    .set('Authorization', `Bearer ${tokenAluno}`).send({ id_modulo_ensino: idModuloAv, respostas });
+  expect(r.status).toBe(200);
+  expect(r.body.nivel.nome).toBe('Ensino Médio');
+  expect(r.body.matricula).toEqual(expect.objectContaining({ id_modulo_ensino: idModuloAv, id_nivel_ensino: 3, status: 'em_andamento' }));
+  const meus = await request(app).get('/api/modulos/meus').set('Authorization', `Bearer ${tokenAluno}`);
+  const m = meus.body.find((x) => x.id_modulo_ensino === idModuloAv);
+  expect(m.nivel_ensino.nome).toBe('Ensino Médio');
+});
+test('finalizar com modulo divergente retorna 400 e nao matricula', async () => {
+  await request(app).post('/api/avaliacoes/iniciar')
+    .set('Authorization', `Bearer ${tokenAluno}`).send({ id_modulo_ensino: idModuloAv });
+  const r = await request(app).post('/api/avaliacoes/finalizar')
+    .set('Authorization', `Bearer ${tokenAluno}`).send({ id_modulo_ensino: 999999, respostas: [] });
+  expect(r.status).toBe(400);
+  const { AlunoModuloEnsino } = require('../src/models');
+  const count = await AlunoModuloEnsino.count({ where: { aluno_id_usuario: idAluno, id_modulo_ensino: 999999 } });
+  expect(count).toBe(0);
+});
+test('finalizar com modulo omitido quando prova e por modulo retorna 400', async () => {
+  await request(app).post('/api/avaliacoes/iniciar')
+    .set('Authorization', `Bearer ${tokenAluno}`).send({ id_modulo_ensino: idModuloAv });
+  const r = await request(app).post('/api/avaliacoes/finalizar')
+    .set('Authorization', `Bearer ${tokenAluno}`).send({ respostas: [] });
+  expect(r.status).toBe(400);
+});
+test('re-tentativa sobrescreve matricula (uma por materia)', async () => {
+  const ciclo = async (acertar) => {
+    const inicio = await request(app).post('/api/avaliacoes/iniciar')
+      .set('Authorization', `Bearer ${tokenAluno}`).send({ id_modulo_ensino: idModuloAv });
+    const respostas = await responderTodas(inicio.body.questoes, acertar);
+    return request(app).post('/api/avaliacoes/finalizar')
+      .set('Authorization', `Bearer ${tokenAluno}`).send({ id_modulo_ensino: idModuloAv, respostas });
+  };
+  const r1 = await ciclo(true);
+  expect(r1.status).toBe(200);
+  const r2 = await ciclo(false);
+  expect(r2.status).toBe(200);
+  expect(r2.body.nivel.nome).toBe('Fundamental I');
+  const { AlunoModuloEnsino } = require('../src/models');
+  const linhas = await AlunoModuloEnsino.findAll({ where: { aluno_id_usuario: idAluno, id_modulo_ensino: idModuloAv } });
+  expect(linhas).toHaveLength(1);
+  expect(linhas[0].id_nivel_ensino).toBe(1);
+});
+test('professor nao pode iniciar avaliacao (403)', async () => {
+  const r = await request(app).post('/api/avaliacoes/iniciar')
+    .set('Authorization', `Bearer ${tokenProfessor}`).send({ id_modulo_ensino: idModuloAv });
+  expect(r.status).toBe(403);
+});

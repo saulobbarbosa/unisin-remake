@@ -1,6 +1,7 @@
 const {
   sequelize,
   Aluno,
+  AlunoModuloEnsino,
   Resposta,
   NivelEnsino,
   ModuloEnsino
@@ -57,10 +58,17 @@ function escolherNivel(percentual, niveis) {
   return niveis[Math.min(indice, niveis.length - 1)];
 }
 
-async function finalizar(id_aluno, respostas) {
+async function finalizar(id_aluno, respostas, id_modulo_ensino = null) {
   const avaliacao = avaliacoesEmAndamento.get(id_aluno);
   if (!avaliacao) throw criarErro('Nenhuma avaliação em andamento', 400);
   if (!Array.isArray(respostas)) throw criarErro('Campo respostas deve ser uma lista');
+
+  const alvejado = avaliacao.id_modulo_ensino ?? null;
+  const cliente = id_modulo_ensino == null ? null : Number(id_modulo_ensino);
+  if ((alvejado === null) !== (cliente === null) || (alvejado !== null && cliente !== alvejado)) {
+    throw criarErro('id_modulo_ensino diverge da avaliação em andamento', 400);
+  }
+  const alvo = alvejado;
 
   const alternativas = await Resposta.findAll({
     where: { atividade_id_atividade: avaliacao.questoes }
@@ -95,6 +103,19 @@ async function finalizar(id_aluno, respostas) {
       { where: { id_usuario: id_aluno }, transaction }
     );
 
+    if (alvo !== null) {
+      await AlunoModuloEnsino.destroy({
+        where: { aluno_id_usuario: id_aluno, id_modulo_ensino: alvo },
+        transaction
+      });
+      await AlunoModuloEnsino.create({
+        aluno_id_usuario: id_aluno,
+        id_modulo_ensino: alvo,
+        id_nivel_ensino: nivel.id_nivel_ensino,
+        status: 'em_andamento'
+      }, { transaction });
+    }
+
     return ConquistaService.verificarConquistas(id_aluno, transaction);
   });
 
@@ -105,6 +126,12 @@ async function finalizar(id_aluno, respostas) {
     total,
     percentual,
     nivel: { id_nivel_ensino: nivel.id_nivel_ensino, nome: nivel.nome },
+    id_modulo_ensino: alvo,
+    matricula: alvo === null ? null : {
+      id_modulo_ensino: alvo,
+      id_nivel_ensino: nivel.id_nivel_ensino,
+      status: 'em_andamento'
+    },
     conquistas: desbloqueadas.map((conquista) => ({
       id_conquista: conquista.id_conquista,
       nome_conquista: conquista.nome_conquista
