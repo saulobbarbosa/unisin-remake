@@ -4,7 +4,7 @@ const { responderErro } = require('../utils/erro');
 
 async function listar(req, res) {
   try {
-    const professores = await ProfessorService.listar();
+    const professores = await ProfessorService.listar(req.usuario);
     return res.json(professores);
   } catch (erro) {
     return responderErro(res, erro);
@@ -28,7 +28,7 @@ async function atualizar(req, res) {
       req.usuario
     );
     const detalhes = {};
-    for (const campo of ['nome', 'email', 'dt_nasc']) {
+    for (const campo of ['nome', 'email', 'telefone']) {
       if (req.body[campo] !== undefined) detalhes[campo] = req.body[campo];
     }
     await registrarAuditoria(
@@ -44,4 +44,23 @@ async function atualizar(req, res) {
   }
 }
 
-module.exports = { listar, buscar, atualizar };
+async function remover(req, res) {
+  try {
+    const professor = await ProfessorService.remover(
+      Number(req.params.id),
+      req.usuario
+    );
+    await registrarAuditoria(
+      req.usuario,
+      'exclusao',
+      'professor',
+      professor.id_usuario,
+      { id_usuario: professor.id_usuario, nome: professor.nome, email: professor.email }
+    );
+    return res.json(professor);
+  } catch (erro) {
+    return responderErro(res, erro);
+  }
+}
+
+module.exports = { listar, buscar, atualizar, remover };

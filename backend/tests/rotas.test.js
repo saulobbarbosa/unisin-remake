@@ -221,3 +221,77 @@ test('consulta item inexistente retorna 404', async () => {
     .set('Authorization', `Bearer ${aluno.token}`);
   expect(resposta.status).toBe(404);
 });
+
+test('escola lista apenas professores da propria escola', async () => {
+  await request(app).post('/api/escolas').send({
+    nome: 'Escola Outra',
+    email: 'escola-outra@teste.com',
+    senha: 'senha123'
+  });
+  const outra = (await login('escola-outra@teste.com', 'senha123')).body;
+  await request(app)
+    .post('/api/escolas/professores')
+    .set('Authorization', `Bearer ${outra.token}`)
+    .send({ nome: 'Professor Outra', email: 'prof-outra@teste.com', senha: 'senha123' });
+
+  const lista = await request(app)
+    .get('/api/professores')
+    .set('Authorization', `Bearer ${escola.token}`);
+  expect(lista.body).toHaveLength(1);
+  expect(lista.body.every((p) => p.id_escola === lista.body[0].id_escola)).toBe(true);
+});
+
+test('PUT professor aceita telefone e senha', async () => {
+  const atualizado = await request(app)
+    .put(`/api/professores/${professor.usuario.id_usuario}`)
+    .set('Authorization', `Bearer ${escola.token}`)
+    .send({ telefone: '(11) 90000-0009', senha: 'novaSenha123' });
+  expect(atualizado.status).toBe(200);
+  expect(atualizado.body.telefone).toBe('(11) 90000-0009');
+  const nova = await login('prof-rotas@teste.com', 'novaSenha123');
+  expect(nova.status).toBe(200);
+});
+
+test('delete de professor sem atividade remove, com atividade retorna 409', async () => {
+  const criado = await request(app)
+    .post('/api/escolas/professores')
+    .set('Authorization', `Bearer ${escola.token}`)
+    .send({ nome: 'Professor Temporario', email: 'prof-temp@teste.com', senha: 'senha123' });
+  const idNovo = criado.body.id_usuario;
+
+  const removido = await request(app)
+    .delete(`/api/professores/${idNovo}`)
+    .set('Authorization', `Bearer ${escola.token}`);
+  expect(removido.status).toBe(200);
+
+  const comAtividade = await request(app)
+    .delete(`/api/professores/${professor.usuario.id_usuario}`)
+    .set('Authorization', `Bearer ${escola.token}`);
+  expect(comAtividade.status).toBe(409);
+  expect(comAtividade.body.erro).toBe('Professor possui atividades');
+
+  const inexistente = await request(app)
+    .delete('/api/professores/9999')
+    .set('Authorization', `Bearer ${escola.token}`);
+  expect(inexistente.status).toBe(404);
+
+  const outro = await request(app)
+    .delete(`/api/professores/${professor.usuario.id_usuario}`)
+    .set('Authorization', `Bearer ${professor.token}`);
+  expect(outro.status).toBe(409);
+
+  const todos = await request(app)
+    .get('/api/professores')
+    .set('Authorization', `Bearer ${tokenAdmin}`);
+  const idOutra = todos.body.find((p) => p.email === 'prof-outra@teste.com').id_usuario;
+
+  const escolaProibida = await request(app)
+    .delete(`/api/professores/${idOutra}`)
+    .set('Authorization', `Bearer ${escola.token}`);
+  expect(escolaProibida.status).toBe(403);
+
+  const professorProibido = await request(app)
+    .delete(`/api/professores/${idOutra}`)
+    .set('Authorization', `Bearer ${professor.token}`);
+  expect(professorProibido.status).toBe(403);
+});

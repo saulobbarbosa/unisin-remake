@@ -13,5 +13,11 @@ router.put(
   permitir('professor', 'escola', 'administrador'),
   ProfessorController.atualizar
 );
+router.delete(
+  '/:id',
+  authMiddleware,
+  permitir('professor', 'escola', 'administrador'),
+  ProfessorController.remover
+);
 
 module.exports = router;
