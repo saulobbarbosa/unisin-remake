@@ -875,7 +875,9 @@ Permissão: aluno
 
 INPUT:
 
-{}
+{
+    "id_modulo_ensino": 1
+}
 
 Output:
 
@@ -955,9 +957,17 @@ Output:
         "id_nivel_ensino": 3,
         "nome": "Ensino Médio"
     },
+    "id_modulo_ensino": 1,
+    "matricula": {
+        "id_modulo_ensino": 1,
+        "id_nivel_ensino": 3,
+        "status": "em_andamento"
+    },
     "conquistas": []
 }
 ```
+
+Quando a prova tem módulo-alvo, o servidor confia no módulo guardado no `iniciar`; enviar um `id_modulo_ensino` diferente no `finalizar` retorna 400. Uma matrícula ativa por matéria — refazer a prova sobrescreve o nível anterior.
 
 ---
 
