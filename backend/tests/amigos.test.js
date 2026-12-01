@@ -34,7 +34,12 @@ test('busca alunos por nome sem incluir a si mesmo', async () => {
 
   expect(resposta.status).toBe(200);
   expect(resposta.body).toHaveLength(1);
-  expect(resposta.body[0].id_usuario).toBe(alunoB.usuario.id_usuario);
+  expect(resposta.body[0]).toMatchObject({
+    id_usuario: alunoB.usuario.id_usuario,
+    avatar: null,
+    borda: null,
+    nivel: 0
+  });
 
   const propria = await request(app)
     .get('/api/amigos/buscar?nome=João')
@@ -138,6 +143,22 @@ test('lista somente id, nome, nível, moedas, borda e avatar', async () => {
       avatar: '/itens/avatar-verde.png'
     }
   ]);
+});
+
+test('busca de amigos retorna avatar, borda e nível', async () => {
+  const resposta = await request(app)
+    .get('/api/amigos/buscar?nome=Maria')
+    .set('Authorization', `Bearer ${alunoA.token}`);
+
+  expect(resposta.status).toBe(200);
+  expect(resposta.body[0]).toMatchObject({
+    id_usuario: alunoB.usuario.id_usuario,
+    nome: 'Maria Souza',
+    email: 'maria@amigos.com',
+    avatar: '/itens/avatar-verde.png',
+    borda: '#FFD700',
+    nivel: 2
+  });
 });
 
 test('remove amizade nos dois sentidos', async () => {

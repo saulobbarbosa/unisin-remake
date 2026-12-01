@@ -85,18 +85,37 @@ async function buscar(id_aluno, termo) {
             { email: { [Op.like]: `%${termo}%` } }
           ]
         }
+      },
+      {
+        model: AlunoItemLoja,
+        as: 'itens',
+        required: false,
+        where: { equipado: true },
+        include: [
+          {
+            model: ItemLoja,
+            as: 'item',
+            attributes: ['id_item_loja', 'nome', 'valor', 'categoria']
+          }
+        ]
       }
     ],
     limit: 20
   });
 
-  return alunos
-    .filter((aluno) => aluno.id_usuario !== id_aluno)
-    .map((aluno) => ({
-      id_usuario: aluno.id_usuario,
-      nome: aluno.usuario.nome,
-      email: aluno.usuario.email
-    }));
+  const encontrados = alunos.filter((aluno) => aluno.id_usuario !== id_aluno);
+  const niveis = await NivelService.niveisMedios(
+    encontrados.map((aluno) => aluno.id_usuario)
+  );
+
+  return encontrados.map((aluno) => ({
+    id_usuario: aluno.id_usuario,
+    nome: aluno.usuario.nome,
+    email: aluno.usuario.email,
+    avatar: valorEquipado(aluno.itens, 'avatar'),
+    borda: valorEquipado(aluno.itens, 'borda'),
+    nivel: niveis.get(aluno.id_usuario) || 0
+  }));
 }
 
 async function adicionar(id_aluno, id_amigo) {

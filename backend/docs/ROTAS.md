@@ -1005,10 +1005,15 @@ Output:
     {
         "id_usuario": 2,
         "nome": "Maria Souza",
-        "email": "maria@exemplo.com"
+        "email": "maria@exemplo.com",
+        "avatar": "/imgs/girl_red.webp",
+        "borda": "#FF0000",
+        "nivel": 2
     }
 ]
 ```
+
+`avatar` e `borda` trazem o valor do item equipado na categoria (`null` quando não há item equipado). `nivel` é a média dos níveis de ensino dos módulos do aluno.
 
 ```text
 /api/amigos POST:
