@@ -14,15 +14,17 @@ const MATERIAS = [
   'Educação Física'
 ];
 
-const q = (materia, nivel, pergunta, correta, erradas) => ({
-  materia,
-  nivel,
-  pergunta,
-  alternativas: [
+let posicaoCorreta = 0;
+const q = (materia, nivel, pergunta, correta, erradas) => {
+  const alternativas = [
     { resposta: correta, validade: true },
     ...erradas.map((resposta) => ({ resposta, validade: false }))
-  ]
-});
+  ];
+  const [certa] = alternativas.splice(0, 1);
+  alternativas.splice(posicaoCorreta % 4, 0, certa);
+  posicaoCorreta += 1;
+  return { materia, nivel, pergunta, alternativas };
+};
 
 const ATIVIDADES = [
   // Matemática — nível 1
