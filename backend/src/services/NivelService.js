@@ -1,5 +1,13 @@
 const { Op, fn, col } = require('sequelize');
-const { AlunoModuloEnsino } = require('../models');
+const { AlunoModuloEnsino, NivelEnsino } = require('../models');
+
+async function listar() {
+  return NivelEnsino.findAll({
+    attributes: ['id_nivel_ensino', 'nome'],
+    order: [['id_nivel_ensino', 'ASC']],
+    raw: true
+  });
+}
 
 function arredondar(valor) {
   return Math.round(Number(valor) * 10) / 10;
@@ -35,4 +43,4 @@ async function niveisMedios(ids) {
   );
 }
 
-module.exports = { nivelMedio, niveisMedios };
+module.exports = { nivelMedio, niveisMedios, listar };

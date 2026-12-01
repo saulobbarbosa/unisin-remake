@@ -13,6 +13,7 @@ const pvpRoutes = require('./pvpRoutes');
 const lojaRoutes = require('./lojaRoutes');
 const conquistaRoutes = require('./conquistaRoutes');
 const moduloRoutes = require('./moduloRoutes');
+const nivelRoutes = require('./nivelRoutes');
 const rankingRoutes = require('./rankingRoutes');
 const auditoriaRoutes = require('./auditoriaRoutes');
 
@@ -31,6 +32,7 @@ router.use('/pvp', pvpRoutes);
 router.use('/loja', lojaRoutes);
 router.use('/conquistas', conquistaRoutes);
 router.use('/modulos', moduloRoutes);
+router.use('/niveis', nivelRoutes);
 router.use('/ranking', rankingRoutes);
 router.use('/auditoria', auditoriaRoutes);
 
