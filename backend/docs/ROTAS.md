@@ -215,6 +215,8 @@ Output:
 
 `avatar`, `borda`, `titulo` e `fundo` trazem o valor do item equipado na categoria (`null` quando não há item equipado).
 
+`progresso` lista as 9 matérias com `id_modulo_ensino`, `nome`, `icone`, `background`, `gradient`, `id_nivel_ensino` (matricula do aluno na matéria, `null` quando sem matrícula), `concluidas` e `total` de atividades ativas no nível matriculado e `pct` (0–100). Sem matrícula, `concluidas`/`total`/`pct` são 0.
+
 ```text
 /api/alunos GET:
 

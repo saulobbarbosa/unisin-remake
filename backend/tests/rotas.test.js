@@ -127,6 +127,15 @@ test('aluno consulta e atualiza o próprio perfil e lista alunos', async () => {
     .set('Authorization', `Bearer ${aluno.token}`);
   expect(porId.status).toBe(200);
 
+  expect(porId.body.progresso.length).toBeGreaterThanOrEqual(9);
+  for (const item of porId.body.progresso) {
+    expect(item).toMatchObject({
+      id_modulo_ensino: expect.any(Number),
+      nome: expect.any(String),
+      pct: expect.any(Number)
+    });
+  }
+
   const lista = await request(app)
     .get('/api/alunos')
     .set('Authorization', `Bearer ${aluno.token}`);

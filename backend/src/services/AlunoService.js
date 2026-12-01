@@ -3,7 +3,11 @@ const {
   Aluno,
   Escola,
   AlunoItemLoja,
-  ItemLoja
+  ItemLoja,
+  ModuloEnsino,
+  AlunoModuloEnsino,
+  Atividade,
+  AlunoAtividade
 } = require('../models');
 const NivelService = require('./NivelService');
 const { categoriaCanonica, aparencia } = require('./LojaService');
@@ -34,12 +38,53 @@ async function listar() {
   return alunos.map((aluno) => formatar(aluno, niveis.get(aluno.id_usuario) || 0));
 }
 
+async function progressoMaterias(id_usuario) {
+  const [modulos, matriculas, conclusoes] = await Promise.all([
+    ModuloEnsino.findAll({ order: [['id_modulo_ensino', 'ASC']] }),
+    AlunoModuloEnsino.findAll({ where: { aluno_id_usuario: id_usuario } }),
+    AlunoAtividade.findAll({ where: { id_usuario }, attributes: ['id_atividade'] })
+  ]);
+
+  const nivelPorModulo = new Map(
+    matriculas.map((matriculas) => [matriculas.id_modulo_ensino, matriculas.id_nivel_ensino])
+  );
+  const concluidasIds = new Set(conclusoes.map((conclusao) => conclusao.id_atividade));
+
+  const progresso = [];
+  for (const modulo of modulos) {
+    const idNivel = nivelPorModulo.get(modulo.id_modulo_ensino) ?? null;
+    let total = 0;
+    let concluidas = 0;
+    if (idNivel) {
+      const atividades = await Atividade.findAll({
+        where: { ativo: true, id_modulo_ensino: modulo.id_modulo_ensino, id_nivel_ensino: idNivel },
+        attributes: ['id_atividade']
+      });
+      total = atividades.length;
+      concluidas = atividades.filter((atividade) => concluidasIds.has(atividade.id_atividade)).length;
+    }
+    progresso.push({
+      id_modulo_ensino: modulo.id_modulo_ensino,
+      nome: modulo.nome,
+      icone: modulo.icone,
+      background: modulo.background,
+      gradient: modulo.gradient,
+      id_nivel_ensino: idNivel,
+      concluidas,
+      total,
+      pct: total > 0 ? Math.round((concluidas / total) * 100) : 0
+    });
+  }
+  return progresso;
+}
+
 async function buscarPorId(id_usuario, extras = {}) {
   const aluno = await Aluno.findByPk(id_usuario, { include: incluir });
   if (!aluno) throw criarErro('Aluno não encontrado', 404);
 
   const dados = formatar(aluno, await NivelService.nivelMedio(id_usuario));
   if (extras.dt_nasc) dados.dt_nasc = aluno.usuario.dt_nasc;
+  if (extras.progresso) dados.progresso = await progressoMaterias(id_usuario);
   if (!extras.aparencia) return dados;
 
   const equipada = await aparencia(id_usuario);
